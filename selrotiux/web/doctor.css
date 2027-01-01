@@ -1,0 +1,24 @@
+.doc-banner,.doc-totals>div{color:var(--charcoal);border-radius:24px}
+.doc-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;margin:18px 0 8px}
+.doc-banner div,.doc-item div{min-width:0;overflow-wrap:anywhere}
+.doc-banner small{color:#403632;margin-bottom:5px}
+.doc-banner strong{display:block;font-size:1.5rem;line-height:1.15;letter-spacing:-.7px}
+.doc-banner svg{width:24%;max-width:94px;flex:none}
+.doc-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.doc-totals>div{text-align:center;padding:10px 2px 12px;font-size:.8rem;border-radius:18px;font-weight:550}
+.doc-totals strong{display:block;font-size:1.35rem;line-height:1.3}
+.doc-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-block:8px 12px}
+.doc-buttons a{flex:1 1 140px;text-align:center;padding:13px 5px;font-size:.9rem}
+.doc-notice{text-align:center;margin-bottom:16px}
+.doc-group{margin:8px 0;border-top:1px solid var(--line)}
+.doc-group summary{font-size:1.06rem;font-weight:650;padding:14px 0;color:var(--ink)}
+.doc-item{display:flex;align-items:flex-start;gap:12px;border-top:1px solid var(--line);padding:15px 0}
+.doc-item small{margin:3px 0 0}
+.doc-item b{display:grid;place-items:center;background:var(--mint);color:var(--charcoal);font-size:1.1rem;border-radius:50%;width:31px;height:31px;flex:none}
+.doc-item.review b{background:var(--butter);border-radius:10px}
+.doc-item.blocked b{background:var(--peach)}
+.doc-item.info b{background:var(--skybox)}
+.doc-item a{font-size:.9rem;justify-content:flex-start}
+.doc-item .glyph{width:16px}
+.large .doc-totals{grid-template-columns:repeat(2,1fr)}
+@media(max-width:340px){.doc-totals{grid-template-columns:repeat(2,1fr)}}

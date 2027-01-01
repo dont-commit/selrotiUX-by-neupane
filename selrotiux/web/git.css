@@ -1,0 +1,16 @@
+.page-git main,.page-git-review main{overflow-wrap:anywhere}
+.git-head{display:flex;align-items:center;gap:18px;padding:20px;background:var(--lilac);color:var(--charcoal);border-radius:25px;margin:6px 0 10px}
+.git-head strong{font-size:1.5rem;line-height:1.25;letter-spacing:-.5px}
+.git-head small{color:#50396b}
+.git-head div{min-width:0}
+.page-git .group{margin-top:20px}
+.page-git .group a{padding-inline:3px}
+.page-git .secondary{margin-bottom:12px}
+.git-clean,.page-git [role=status]{background:var(--mint);color:#154d3b;padding:14px 20px;border-radius:18px;margin-block:12px}
+.git-log{padding:13px 0;border-bottom:1px solid var(--line)}
+.option .git-log{padding:0;border:0;min-width:0}
+.git-log small{font: .86rem monospace;color:var(--accent);margin-bottom:5px}
+.git-diff{background:#28232d;color:#fdf9f1;font: .875rem/1.55 monospace;white-space:pre-wrap;tab-size:2;max-height:44vh;overflow:auto}
+.git-diff .plus{background:#214e3e;color:#bdffda}
+.git-diff .minus{background:#68302b;color:#ffdbcf}
+.large.page-git .group{flex-wrap:wrap}

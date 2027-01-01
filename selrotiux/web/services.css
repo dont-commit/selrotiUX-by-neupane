@@ -1,0 +1,24 @@
+.svc-banner,.svc-info{color:var(--charcoal);border-radius:26px;margin:0 0 14px;padding:16px 20px}
+.svc-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--mint)}
+.svc-banner strong{font-size:2.55rem;line-height:1;letter-spacing:-.04em;margin-right:5px}
+.svc-banner svg{width:30%;max-width:124px}
+.svc-banner small,.svc-info small,.svc-info .tool{color:var(--charcoal);line-height:1.6}
+.svc-banner small{margin-top:8px}
+.svc-info strong{font-size:1.34rem;letter-spacing:-.03em}
+.svc-info .tool{background:#ffffff78}
+.page-service .group{background:var(--field);border:0;flex-wrap:wrap}
+.page-service .group a{min-width:58px;text-align:center}
+.page-service .group .active,.page-services .group .active{color:var(--charcoal);background:var(--mint)}
+.page-service .group+.group,.page-service h2{margin:16px 0 8px}
+.page-service .primary+small{margin:14px 0}
+.page-service .pkg-buttons .secondary:first-child:not(:only-child){background:var(--butter);color:var(--charcoal)}
+.page-services .shortcut small{margin-top:0}
+.page-services .shortcut span,.page-service h1{overflow-wrap:anywhere}
+.page-services .shortcut small:not(:empty)+small:not(:empty){color:var(--leaf)}
+.page-service-log pre{background:#222938;color:var(--mint);padding:16px;line-height:1.55}
+.page-service-stop .primary{background:#8f251b;color:white}
+.page-services .option,.page-service .option{margin-top:12px}
+.page-services .shortcut+.shortcut{margin-top:0}
+.page-services .group{margin-bottom:8px}
+.page-service .svc-info .row{margin-bottom:5px}
+.page-service-start .svc-info{line-height:1.7}

@@ -1,0 +1,86 @@
+/* Launcher controls are actions. Text, logs and editor content stay selectable. */
+a,a *,button,summary,svg,img {-webkit-user-drag:none;-webkit-touch-callout:none}
+a *,button *,summary * {-webkit-user-select:none;user-select:none}
+.panel h1,.app-bar,.pick-summary,.grip,.quick strong {-webkit-user-select:none;user-select:none}
+:is(.page-dissolve,.page-delete-project,.page-rang-actions,.page-project-actions) .panel-content {-webkit-user-select:none;user-select:none}
+.page-project-actions .option {justify-content:start}
+.page-project-actions .option span+.glyph {margin-left:auto}
+#underlay {position:fixed;inset:0;pointer-events:none;overflow:hidden;background:var(--paper);z-index:0}
+body:has(main>.panel) main {display:flex;align-items:flex-end;justify-content:center;position:relative;
+  min-height:100vh;margin:0;padding:0;max-width:none;background:#1c130fa3;z-index:1}
+.panel,.input-sheet,.quick,.page-files .pick-sheet {
+  background:var(--paper);color:var(--ink);border:0;border-radius:30px 30px 0 0;
+  width:min(100%,580px);max-width:100%;margin:0 auto;overflow:hidden;
+  padding:0 0 env(safe-area-inset-bottom,0px);overscroll-behavior:contain;
+}
+.grip {position:relative;display:flex;justify-content:flex-end;align-items:center;
+  height:48px;flex:none;touch-action:none;user-select:none;padding:0 10px}
+.grip:before {content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  width:44px;height:5px;border-radius:5px;background:var(--soft);opacity:.56}
+.grip button {background:none;border:0;font:600 var(--label) system-ui;color:var(--accent);padding:0 12px;min-height:48px}
+.panel-content {max-height:calc(92vh - 48px);overflow:auto;overscroll-behavior:contain;
+  padding:0 var(--inset) 24px;scroll-padding:12px;overflow-wrap:anywhere}
+body main .panel h1,.input-sheet h1 {font-size:1.5rem;margin:0 0 14px;line-height:1.2}
+.panel-content h2 {margin:20px 0 8px;font-size:1.1rem}
+.panel-content :is(p,small) {line-height:1.45}
+.panel .option {min-height:60px;padding-block:12px}
+.panel .option>.glyph:first-child {color:var(--accent)}
+.panel .ai-guide {padding:14px 16px;margin-block:0 14px}
+.panel .ai-guide h2 {margin:4px 0}
+.quick,.page-files .pick-sheet {position:fixed;top:auto;left:0;right:0;bottom:0;
+  padding:0 20px 20px;max-height:86vh;overflow-y:auto}
+body .quick:is(.dashboard,.home,.files,.settings) {left:0;right:0}
+.quick strong {color:var(--ink);font-size:1.3rem;padding:0 12px 12px}
+.quick a,.page-files .pick-sheet a {min-height:56px;font-size:1rem;font-weight:550}
+.quick a .glyph,.page-files .pick-sheet .glyph {color:var(--accent)}
+.page-files .pick-dock {transform:none;left:0;right:0;margin:auto}
+.pick-more[open]::before {content:"";position:fixed;inset:0;background:#1c130f88}
+.pick-more[open] .pick-sheet {z-index:1}
+body:has(.pick-more[open]),body:has(.input-sheet[open]) {overflow:hidden}
+.input-sheet {position:fixed;inset:auto 0 0;font:inherit;max-height:98vh}
+.input-sheet::backdrop {background:#1c130f88}
+.input-sheet form {display:flex;flex-direction:column;max-height:min(98vh,var(--available,98vh))}
+.input-sheet .panel-content {min-height:0;padding-bottom:12px}
+.input-sheet label,.input-sheet legend {font-size:var(--label);font-weight:550;display:block;line-height:1.4}
+.input-sheet label+label {margin-top:14px}
+.input-sheet :is(input:not([type=radio]),textarea) {border:0;background:var(--field);color:var(--ink);
+  display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 14px;
+  border-radius:16px;font:400 max(16px,1rem)/1.4 system-ui;scroll-margin:12px}
+.input-sheet textarea {height:clamp(92px,23vh,230px);resize:none}
+.input-sheet fieldset {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;border:0;padding:0;min-width:0}
+.input-sheet legend {margin-bottom:8px}
+.input-sheet fieldset label {display:flex;align-items:center;gap:6px;margin:0;min-height:48px;
+  border-radius:18px;padding:0 12px;background:var(--field);overflow-wrap:anywhere}
+.input-sheet fieldset label:has(:checked) {background:var(--mint);color:var(--charcoal)}
+.input-sheet fieldset input {width:18px;height:18px;margin:0;accent-color:#21563c}
+.sheet-actions {display:flex;gap:10px;padding:12px var(--inset) 16px;flex:none}
+.sheet-actions button {min-height:50px;border:0;border-radius:30px;background:var(--field);
+  color:var(--ink);font:600 1rem system-ui;flex:1}
+.sheet-actions button:last-child {background:var(--ink);color:var(--paper)}
+@media(max-height:410px) {
+  .input-sheet .grip {display:none}
+  .sheet-actions {padding-block:4px}
+  .input-sheet h1 {font-size:1rem}
+  .input-sheet form {overflow:auto}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .automatic :is(.panel,.quick,.pick-sheet,.input-sheet) {animation:sheet-in .21s var(--ease)}
+  @keyframes sheet-in {from{transform:translateY(32px);opacity:.65}}
+}
+.conflicts,.repair {padding:16px 18px;border-radius:24px;margin:16px 0;background:var(--butter);color:var(--charcoal)}
+.repair {background:var(--lilac)}
+:is(.conflicts,.repair) h2 {display:flex;align-items:center;gap:10px;font-size:1.14rem;margin:0 0 10px}
+.conflicts>div {border-top:1px solid #39260e33;padding:8px 0;line-height:1.3}
+.conflicts>div:last-child {padding-bottom:0}
+.conflicts span {display:block;font-size:var(--label);font-variant-numeric:tabular-nums;margin-top:2px}
+.page-ai-install .ai-guide {margin-block:8px 12px;padding:14px 16px}
+.page-ai-install .ai-guide h2 {font-size:1.1rem}
+.page-ai-install .ai-guide details {margin:0}
+.page-ai-install .ai-guide summary {font-size:var(--label);min-height:48px}
+.repair :is(p,summary,small) {color:inherit;margin:8px 0;font-size:var(--label)}
+.page-ai-install .repair details {margin:0}
+.repair summary {padding-block:12px;font-weight:600}
+.repair .primary {background:var(--charcoal);color:var(--paper-light,#fffbef)}
+.repair pre {color:var(--ink);background:var(--field)}
+.page-ai-install .ai-guide details {margin:8px 0 0}
+.ai-guide summary {color:inherit;min-height:48px;padding-top:12px}

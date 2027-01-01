@@ -1,0 +1,28 @@
+/* Pressed colour remains available with reduced motion and in Basic mode. */
+:is(a,button,summary):active{opacity:.83}
+:is(.option,.file-row,.drawer a,.data>a,.quick a,summary).pressed{background-color:var(--field);border-radius:14px}
+.widget.pressed,.pressed:is(button,.primary,.secondary,.source,.tool,.auto-link,.project,.group a,.categories a,.destination){opacity:.8}
+.destination.pressed span{background:var(--tone);color:var(--charcoal)}
+.task-hint{position:fixed;z-index:40;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;
+  width:min(92vw,470px);margin:auto;background:var(--ink);color:var(--paper);padding:13px 18px 13px 54px;
+  border-radius:22px;pointer-events:none;overflow-wrap:anywhere}
+.task-hint:before{content:"";position:absolute;top:calc(50% - 11px);left:17px;width:17px;height:17px;
+  border:3px solid var(--paper);border-right-color:transparent;border-radius:50%}
+.task-hint strong,.task-hint small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.task-hint strong{font-size:.94rem}
+.task-hint small{font-size:.81rem;color:inherit;opacity:.84;margin-top:2px}
+body:has(.dock) .task-hint{bottom:calc(var(--dock-height) + 10px)}
+@media(prefers-reduced-motion:no-preference){
+ .automatic .task-hint:before{animation:wait-turn .85s linear infinite}
+ @keyframes wait-turn{to{transform:rotate(1turn)}}
+ .automatic :is(.widget,.tool,.primary,.secondary,.source,.auto-link,.appicon,.group a,.categories a,.destination span){
+   transition:transform .16s var(--ease),opacity .12s linear}
+ .automatic :is(.widget,.tool,.primary,.secondary,.source,.auto-link,.group a,.categories a).pressed,
+ .automatic .project.pressed .appicon,.automatic .destination.pressed span{transform:scale(.967);transition-duration:65ms}
+ .automatic .tool.pressed,.automatic .project.pressed .appicon{transform:scale(.92)}
+ .automatic .group a{transition:background-color 135ms,color 135ms,transform 110ms}
+ .automatic .board .charge{transition:width .26s var(--ease)}
+ .automatic .board .ram rect{transition:fill .18s}
+ .automatic .pull-hint{transition:background-color .14s}
+}
+.pull-hint.armed{background:var(--mint);color:var(--charcoal)}

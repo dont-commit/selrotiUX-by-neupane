@@ -1,0 +1,28 @@
+main{width:min(1240px,94%);margin:auto;padding-bottom:30px}
+.top{border-bottom:1px solid var(--line);height:70px}
+.top>span,footer{font-size:.85rem;color:#565d58}
+.brand{font-size:1.3rem;font-weight:720;letter-spacing:-.045em}
+.brand svg{width:32px}
+.title{margin:26px 0 14px}
+.title h1{font-size:clamp(1.55rem,3vw,2.18rem)}
+#reset{font-size:.85rem;text-decoration:underline;text-underline-offset:4px}
+.tools{justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.tools nav{display:flex;align-items:center;gap:4px}
+.tools button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;font-weight:550;font-size:.9rem;border-radius:30px}
+.tools button[aria-pressed=true]{background:#232824;color:white}
+#modes{border:1px solid #cacec8;padding:3px;border-radius:28px}
+#modes button{min-width:44px}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.panel>button{width:100%;padding:8px 6px 13px;font-size:1rem;font-weight:620;letter-spacing:-.015em}
+.letter{display:grid;place-items:center;border:1px solid #aeb4ac;border-radius:50%;width:28px;height:28px;font-size:.83rem}
+.panel>button>.ico{width:17px}
+.screen{border-radius:30px;border:1px solid #d6d9d4}
+.c.screen{border-color:#171b1c}
+#panels.single{grid-template-columns:minmax(0,450px);justify-content:center}
+footer{margin:24px 0;line-height:1.6}
+@media(max-width:1000px){#panels{gap:10px}.tools button{padding:0 10px}.tools nav{gap:2px}.panel>button{font-size:.87rem}}
+@media(max-width:900px){#panels{grid-template-columns:minmax(0,450px);justify-content:center}.tools{justify-content:center}.tools nav{flex-wrap:wrap;justify-content:center}.panel>button{font-size:1rem}.panel{scroll-margin:10px}.panel+.panel{margin-top:16px}}
+@media(max-width:550px){main{width:100%;padding:0 10px 20px}.top{height:52px}.brand{font-size:1.1rem}.top>span{font-size:.75rem}.title{margin:8px 0}.tools{gap:6px;margin-bottom:8px}.tools button{padding:0 8px;font-size:.83rem}#routes{width:100%;justify-content:space-around}#routes button{flex-direction:column;gap:1px;font-size:.73rem;padding:4px}#modes{width:100%}#modes button{flex:1}.title h1{font-size:1.38rem}.screen{border-radius:24px}}
+.panel{display:flex;flex-direction:column}
+.panel .screen{flex:1}
+@media(max-width:900px){.tools{position:sticky;top:0;z-index:4;background:#eeefec;padding-block:6px}.panel{scroll-margin-top:122px}}

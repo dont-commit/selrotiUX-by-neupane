@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" aria-hidden="true">
+<defs>
+ <clipPath id="frame"><rect width="360" height="212" rx="24"/></clipPath>
+ <g id="pine"><path d="M0 0l-4 11h2l-5 10h3l-6 11h8v6h4v-6h8L4 21h3L2 11h2Z"/></g>
+ <g id="house"><path d="M-19 0v-8h38v8M-13-12v-10h26v10M-9-26v-8H9v8"/>
+ <path d="M0-60l2 15q6 10 14 9l-3 3h-26l-3-3q8 1 14-9ZM0-37q4 10 22 11l-4 4h-36l-4-4q18-1 22-11ZM0-24Q8-14 29-13l-6 5h-46l-6-5Q-8-14 0-24Z"/></g>
+</defs>
+<g clip-path="url(#frame)">
+<path fill="var(--sky)" d="M0 0h360v212H0z"/>
+<circle fill="var(--sun)" cx="247" cy="73" r="45"/>
+<path d="M15 65h84m-66-7h25m200 25h87m-52-7h27M165 37h39" stroke="#fff6dc" stroke-linecap="round" stroke-width="2.3"/>
+<path d="M-4 107l38-24 15 4 20-14 10 4 22-20 10 6 20-28 10 11 5-1 14 18 8-2 25 22 9-2 18 14 17-7 21 12 34-28 6 1 18-19 48 44v82H-4Z" fill="var(--far)"/>
+<path fill="#fff9e9" d="M69 73l10 4 22-20 10 6 20-28 10 11 5-1 14 18 8-2 25 22-31-14-6 4-14-16 3 15-13-18-13 25 1-12-28 24 9-21-12 10-3-2-10 7ZM258 100l34-28 6 1 18-19 30 28-26-14 4 12-15-7-8 10-7-4Z"/>
+<path fill="var(--middle)" d="M0 92q43 11 86 34 24-6 57-29l16 4 20-8 47 25q67-3 134-35v133H0Z"/>
+<path fill="var(--near)" d="M0 149q36-35 107-21t102 10q90-4 151-34v110H0Z"/>
+<path fill="var(--front)" d="M0 127q50-4 112 29t137 2q70-39 121-24v86H0Z"/>
+<g fill="var(--front)">
+<use href="#house" x="70" y="149"/><use href="#pine" x="24" y="102"/><use href="#pine" x="38" y="111"/>
+<use href="#pine" x="339" y="99"/><use href="#pine" x="321" y="112"/>
+<use href="#pine" transform="translate(300 121) scale(.7)"/><use href="#pine" transform="translate(108 134) scale(.7)"/></g>
+<g fill="#ffe6a3"><path d="M64 119h3v4h-3zm8 0h3v4h-3zm-11 11h4v5h-4zm13 0h4v5h-4z"/></g>
+<g fill="none" stroke="var(--front)" stroke-width="1.5" stroke-linecap="round">
+<path d="M52 36q5-1 8 4 2-6 8-7m8-9q4-1 6 3 2-4 6-5m181 23q4-1 7 3 2-5 8-5"/></g>
+<g stroke="var(--near)" stroke-width="1.5" fill="none">
+<path d="M-4 151q58-5 106 24t112 13 150-41M-4 162q54-6 104 23t112 14 152-41M-4 173q54-6 102 22t116 16 150-42M-4 184q52-5 97 21M245 212q68-24 119-32M278 213q41-16 86-22"/></g></g></svg>

@@ -1,0 +1,28 @@
+.b{--radius:22px;--rule:#e3e6ed;--active:#d5e5ff;--activeInk:#134588;--on:#107456;background:#f2f4f8;color:#161e2e;gap:14px}
+.b h2{font-weight:550;font-size:2rem}
+.b h3{font-size:1rem;margin:4px 6px 0;color:#4e5b72}
+.b section,.b .runtime,.b .items,.b input{background:white;border-radius:var(--radius);padding:15px}
+.b small{display:block;color:#556075;font-weight:400}
+.b .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+.b .shelf button{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.b .shelf small{font-size:.74rem}
+.b .device .jump{padding:13px 0}
+.b .device .jump:last-child,.b .stats>div:last-child,.b .item:last-child{border:0;padding-bottom:0}
+.b .device .jump+.jump{border-top:1px solid var(--rule)}
+.b .power{width:100%;background:#fff1d6;padding:14px 18px;border-radius:16px}
+.b .power>svg{width:38%;max-height:105px}
+.b .power .ico{color:#c76700}
+.b .power .big{font-size:2.3rem}
+.b .power text{display:none}
+.b .dial .spark{display:none}
+.b .device .jump{border-radius:0}
+.b .dial.memory svg{width:78%;max-width:240px}
+.b .item .on{color:#12724f}
+.b .power .row{gap:4px;font-weight:600}
+.b .tabs{background:#fff;border-radius:30px;padding:5px;border:0;gap:2px}
+.b .dial{text-align:center}
+.b .dial svg{width:54%;max-width:180px;margin:10px auto}
+.b .item:first-child,.b .stats>div:first-child{padding-top:0}
+.b .items{padding-block:12px}
+.b .runtime{padding:10px 15px}
+@container(max-width:350px){.b .device .jump>.row:last-child{gap:0;font-size:.82rem}.b .device .app{width:32px;height:34px}.b .runtime{flex-wrap:wrap}}

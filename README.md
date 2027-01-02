@@ -2,7 +2,7 @@
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Stable 0.34.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.34.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Stable 0.34.1](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.34.1) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -21,7 +21,7 @@ Type **`selrotiux`** to launch. Choose **Strict** on first use and try the built
 
 ## Updates and recovery
 
-Already on the public alpha? Close the app, stop running projects and run the quick-start command once. After that, open **Settings → System updates**. There is one stable release channel. Checks run after launch at most once a day after a successful check. You can turn them off. Installation requires a tap unless you turn on automatic installation.
+Already on the public alpha or the first 0.34.0 build? Close the app, stop running projects and run the quick-start command once. After that, open **Settings → System updates**. There is one stable release channel. Checks run after launch at most once a day after a successful check. You can turn them off. Installation requires a tap unless you turn on automatic installation.
 
 To go back, choose **Version history → Restore**. If the app cannot open, run `selrotiux --rollback` in Termux or open **SelrotiUX Recovery** in Termux:Widget. [More recovery options](INSTALLATION.md#updates-and-repair).
 

@@ -1,6 +1,6 @@
 # Installation
 
-## Stable 0.34.0
+## Stable 0.34.1
 
 Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:GUI](https://github.com/termux/termux-gui#readme) from the same signing source. For launcher shortcuts add [Termux:Widget](https://github.com/termux/termux-widget) from that source. Keep Android System WebView available. The installer does not install APKs or change Android permissions.
 
@@ -18,15 +18,15 @@ Transfer the installer and its trusted checksum to the Termux home folder. Keep 
 
 ```sh
 cd ~
-sha256sum -c selrotiux-0.34.0-install.sh.sha256 &&
-  bash selrotiux-0.34.0-install.sh
+sha256sum -c selrotiux-0.34.1-install.sh.sha256 &&
+  bash selrotiux-0.34.1-install.sh
 ```
 
 Check the target before confirming. Then launch with `selrotiux`. Use `selrotiux --open files`, `--open home` (Projects), `--open terminal`, `--open commands` or `--open dashboard`. Add `--no-js` for Basic mode. Open a running launcher through Recents.
 
 ## Updates and repair
 
-### Upgrade once from an alpha
+### Upgrade once from an alpha or 0.34.0
 
 Close the app, save files and stop running projects. Use the quick-start command or verified installer once. Setup preserves the install location and checks the previous receipt. Local edits and custom shortcuts are protected. An intact recognized pre-updater installation can appear in Version history. After restoring an alpha, run `selrotiux --rollback` to return to stable. A fresh install has no earlier copy.
 

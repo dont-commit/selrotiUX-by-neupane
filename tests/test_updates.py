@@ -94,6 +94,9 @@ class StableTests(TestCase):
 
     def test_exit_conditions(self):
         from tools import boot
+        toast = mock.patch.object(boot,"notify")
+        toast.start()
+        self.addCleanup(toast.stop)
         manager = mock.Mock()
         manager.load.return_value = dict(versions=[self.a])
         with mock.patch.object(boot,"child",side_effect=[-9,0,75,0,1,0]) as child:
@@ -132,3 +135,20 @@ class StableTests(TestCase):
         before = self.m.load()
         self.assertFalse(self.m.recover())
         self.assertEqual(before,self.m.load())
+
+    def test_real_download_envelope_and_limits(self):
+        payload = b"x"*130000
+        wire = b'{"release":{}}\n'+payload
+        self.m.report = mock.Mock()
+        def response(body):
+            stream = io.BytesIO(body)
+            stream.geturl = lambda:u.RELEASES+"/download/v1.1.0/selrotiux-1.1.0.sux"
+            return mock.patch.object(u,"urlopen",return_value=stream)
+        info = dict(version="1.1.0",size=len(payload))
+        with response(wire),mock.patch.object(self.m,"space"),mock.patch.object(self.m,"stage") as stage:
+            self.m.download(info)
+            stage.assert_called_once_with(wire,expected="1.1.0",automatic=False)
+            self.m.report.assert_called_with("Downloading · 130,000 of 130,000 bytes")
+        for bad in (wire+b"!", b"x"*(u.MANIFEST+1)+b"\n"+payload):
+            with response(bad),mock.patch.object(self.m,"space"),self.assertRaises(ValueError):
+                self.m.download(info)

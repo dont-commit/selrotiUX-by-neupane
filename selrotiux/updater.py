@@ -84,22 +84,33 @@ def lock(path, message):
         yield
 
 
-def fetch(url, size, report):
+def fetch(url, size, report, *, envelope=False):
     if not url.startswith(RELEASES+"/"):
         raise ValueError("Only official releases are accepted.")
     with urlopen(Request(url,headers={"User-Agent":"selrotiUX stable"}),timeout=15) as response:
         if not response.geturl().startswith("https://"):
             raise ValueError("HTTPS required.")
         data = bytearray()
+        # The signed size covers the ZIP. The transport also carries one
+        # bounded JSON header line. unpack() verifies both parts separately.
+        limit = size+MANIFEST+1 if envelope else size
+        header = None
         while True:
-            block = response.read(min(65536,size+1-len(data)))
+            block = response.read(min(65536,limit+1-len(data)))
             if not block:
                 return bytes(data)
             data.extend(block)
-            if len(data)>size:
+            if envelope and header is None:
+                split = data.find(b"\n")
+                if split>MANIFEST or (split<0 and len(data)>MANIFEST):
+                    raise ValueError("Invalid update header.")
+                if split>=0:
+                    header = split+1
+                    limit = size+header
+            if len(data)>limit:
                 raise ValueError("Unexpected download size.")
-            if size>MANIFEST:
-                report(f"Downloading · {len(data):,} of {size:,} bytes")
+            if envelope and header is not None:
+                report(f"Downloading · {len(data)-header:,} of {size:,} bytes")
 
 
 def verified(raw, key):
@@ -297,7 +308,7 @@ class Manager:
         if type(size)!=int or not 0<size<=LIMIT:
             raise ValueError("Check for updates again.")
         self.space()
-        data = fetch(RELEASES+"/download/v"+v+"/selrotiux-"+v+".sux",size,self.report)
+        data = fetch(RELEASES+"/download/v"+v+"/selrotiux-"+v+".sux",size,self.report,envelope=True)
         return self.stage(data,expected=v,automatic=automatic)
 
     def space(self):

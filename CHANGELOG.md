@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.1 · Stable download fix
+
+- Verify the signed header separately from the update payload and report exact download progress.
+- If you installed 0.34.0, run the quick-start installer once to update the recovery launcher as well.
+
 ## 0.34.0 · Stable updates and recovery
 
 - Check for signed stable releases in Settings → System updates.

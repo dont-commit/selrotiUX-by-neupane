@@ -9,8 +9,8 @@ install_selrotiux() {
         exit 1
     fi
 
-    local version=0.34.0
-    local expected=43fa9accb37e4f05a6fadd050a03ebc0caf4785bb2cf7eaae1f6f1c89d3d3247
+    local version=0.34.1
+    local expected=1ba925c101be7f9fb26df70bf067f6157d64c008643011a92f2ba21238a5ed71
     local name="selrotiux-$version-install.sh"
     local url="https://github.com/dont-commit/selrotiUX-by-neupane/releases/download/v$version/$name"
 

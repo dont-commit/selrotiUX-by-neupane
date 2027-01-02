@@ -243,7 +243,8 @@ class Window:
             if previous == "review" and self.session.projects.candidate:
                 self.session.page = "versions" if self.session.projects.candidate.replaces else "import"
                 self.session.projects.candidate = None
-        self.paint()
+        if not getattr(self.session,"restart",False):
+            self.paint()
 
     def input_sheet(self,title,fields,initial,targets):
         # Only the current trusted launcher can answer this single request.
@@ -618,6 +619,11 @@ def wait_for_event(connection, timeout, fallback):
 
 def run(session, tg, connection):
     window = Window(tg, connection, session)
+    from .updater import Manager, ROOT
+    if (ROOT/".updates/state.json").exists() and not getattr(session,"safe_mode",False):
+        updater = Manager(report=lambda _:None)
+        updater.ready()
+        updater.background()
     events = connection.events()
     try:
         while True:
@@ -635,6 +641,9 @@ def run(session, tg, connection):
                 if window.pending and window.pending[0].done():
                     if not window.help.opened:
                         window.complete()
+                        if getattr(session,"restart",False):
+                            window.activity.finish()
+                            break
                         continue
                     if window.status.finished is None:
                         window.status.finish()

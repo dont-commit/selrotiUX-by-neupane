@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.34.0 · Stable updates and recovery
+
+- Check for signed stable releases in Settings → System updates.
+- Download over Wi-Fi, install on the next launch or choose when to restart.
+- Restore a saved stable version offline and recover from a failed startup.
+- Open the Recovery shortcut to repair app files or launch in safe mode.
+
 ## 0.33.0a2 · Performance update
 
 - Start loading the interface while Termux:GUI connects. Retry a refused launch request promptly.

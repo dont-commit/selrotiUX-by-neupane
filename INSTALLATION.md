@@ -1,6 +1,6 @@
 # Installation
 
-## Public alpha 0.33.0a2
+## Stable 0.34.0
 
 Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:GUI](https://github.com/termux/termux-gui#readme) from the same signing source. For launcher shortcuts add [Termux:Widget](https://github.com/termux/termux-widget) from that source. Keep Android System WebView available. The installer does not install APKs or change Android permissions.
 
@@ -9,7 +9,7 @@ For the one-command installer see [Quick start](https://github.com/dont-commit/s
 In Termux install the prerequisites once. This step requires network access. Use Python 3.11 or newer with SQLite and venv. Git and Node are optional for projects that use them.
 
 ```sh
-pkg install python python-pip termux-am util-linux
+pkg install python python-pip termux-am util-linux openssl-tool
 ```
 
 Optional Linux management uses [PRoot-Distro](https://github.com/termux/proot-distro) 5. Install it in Termux with `pkg install proot-distro` or use Packages. Downloading new images requires space and network access.
@@ -18,21 +18,42 @@ Transfer the installer and its trusted checksum to the Termux home folder. Keep 
 
 ```sh
 cd ~
-sha256sum -c selrotiux-0.33.0a2-install.sh.sha256 &&
-  bash selrotiux-0.33.0a2-install.sh
+sha256sum -c selrotiux-0.34.0-install.sh.sha256 &&
+  bash selrotiux-0.34.0-install.sh
 ```
 
 Check the target before confirming. Then launch with `selrotiux`. Use `selrotiux --open files`, `--open home` (Projects), `--open terminal`, `--open commands` or `--open dashboard`. Add `--no-js` for Basic mode. Open a running launcher through Recents.
 
 ## Updates and repair
 
-Run the verified installer again for updates. New installations use `~/selrotiux`. Upgrades use the local `.selroti-install.json` receipt. Setup stops on unfamiliar installations, conflicting shortcuts or changed files it would overwrite. Back up local edits separately and compare against the prior release before retrying. Keep existing project paths intact.
+### Upgrade once from an alpha
 
-- `--check` previews the target, prerequisites and shortcuts without installing. Active sessions are checked at install time.
-- `--no-command` skips the Termux command. `--no-shortcuts` skips the default widget entries. Both preserve existing files.
-- `--repair` rebuilds the app virtual environment. `--yes` accepts the installation prompt for unattended use after review.
+Close the app, save files and stop running projects. Use the quick-start command or verified installer once. Setup preserves the install location and checks the previous receipt. Local edits and custom shortcuts are protected. An intact recognized pre-updater installation can appear in Version history. After restoring an alpha, run `selrotiux --rollback` to return to stable. A fresh install has no earlier copy.
 
-Setup saves available preference, project and routine databases, replaced app files and any previous receipt under `~/.local/share/selrotiux/installation-backups/`. A rebuilt environment also leaves its predecessor there. Keep an independent backup of project folders, profile and the previous release. These snapshots only contain parts of the installation. For manual rollback close the launcher, stop projects, preserve the current state, restore the previous release at the same path with the matching environment and restore the matching databases to their original locations. See Recovery below for profile checkpoints.
+### After the first stable install
+
+Open **Settings → System updates**. Select **Check now**, review the release notes and choose **Download**. Choose **Install and restart** or **Install on next launch**. Close terminal sessions before restarting. Active projects and scheduled jobs can defer installation.
+
+- Daily checks run on launch after the first screen opens. Failed checks retry on a later launch after an hour. No updater service runs when closed.
+- Wi-Fi downloads use Termux:API to check for a connection. If that check is unavailable, download manually. A connected Wi-Fi network may be metered.
+- Installation on launch is opt-in. You can skip a version, mute reminders or disable daily checks. The default is three previous copies. Choose one to five under Update preferences. Cleaning old copies does not delete your projects or database backups.
+- Offline, transfer the signed `.sux` file from Releases and enter its absolute path in System updates. Use `selrotiux --update /absolute/path/to/file.sux` in Termux for the same check. The ZIP is for source review.
+
+### If something goes wrong
+
+Use **Version history → Restore** or open **SelrotiUX Recovery** from Termux:Widget. Save work before switching. The launcher checks compatibility against copies of local databases. It never automatically replaces your current data with older backups. After a failed first startup the supervisor can return to the last working version. Permission waits, external kills and normal exits do not trigger rollback. A hang or a crash after the first screen may need manual recovery.
+
+| Termux command | Action |
+| --- | --- |
+| `selrotiux --update` | Check the stable release and confirm installation |
+| `selrotiux --versions` | List the current version followed by saved copies |
+| `selrotiux --rollback` | Restore the previous copy and restart |
+| `selrotiux --rollback VERSION` | Restore a specific saved copy |
+| `selrotiux --safe-mode` | Open Settings without JavaScript or background updates |
+| `selrotiux --repair` | Rebuild active app files from the saved signed bundle |
+| `selrotiux --recovery` | Open the recovery menu outside the app |
+
+For a missing command or damaged supervisor, rerun the matching official installer. Installer flags include `--check` for preflight, `--repair` to rebuild the environment, `--no-command` and `--no-shortcuts`. Installation backups live under `~/.local/share/selrotiux/installation-backups/`. These contain sensitive records. Keep independent backups of project folders and your profile. Restoring app code cannot reverse changes made by project scripts or package managers.
 
 ## Optional scheduling
 
@@ -92,7 +113,7 @@ Stop the project. Choose Manage → Updates and export → Save source ZIP. The 
 
 For project updates, inspect a new ZIP in the inbox or check the original public GitHub branch. Local edits remain in the previous folder. Merge them manually if needed. Source history is available through Review rollback and Settings → Recovery. Restoring an archive separately breaks its active rollback link.
 
-For app updates, set `https://github.com/dont-commit/selrotiUX-by-neupane` under Settings → App updates. Leave it empty for manual ZIP delivery. Private release checks can use a read-only SELROTI_RELEASE_TOKEN supplied in the launch environment. Never put credentials in the URL. Review release notes and verify the ZIP checksum before use. Stop projects, take a checkpoint, close the launcher and retain the previous build. Keep the same application and venv paths for existing launch plans. If moving directories, reimport project ZIPs to regenerate command paths.
+For launcher updates use [System updates](#updates-and-repair). Other repositories can supply read-only notes only.
 
 ## Recovery
 
@@ -109,6 +130,6 @@ Replace CHECKPOINT with the listed ID. Type RESTORE only after reviewing the cho
 
 ## One-tap startup
 
-Open **Settings → Workspace tools → Launch shortcuts** to add, repair or remove entries for My space, Files, Projects, Terminal sessions, Command library and Basic mode. Add the Termux widget to Android Home and refresh it. Tap **tasks/SelrotiUX** to open My space. Use [Create Shortcuts](https://github.com/termux/termux-widget#dynamic-shortcuts) in Termux:Widget to refresh the app menu. Android controls pinning and how many entries appear. Basic mode skips the JavaScript request.
+Open **Settings → Workspace tools → Launch shortcuts** to add, repair or remove entries for My space, Files, Projects, Terminal sessions, Command library, Basic mode and Recovery. Add the Termux widget to Android Home and refresh it. Tap **tasks/SelrotiUX** to open My space. Use [Create Shortcuts](https://github.com/termux/termux-widget#dynamic-shortcuts) in Termux:Widget to refresh the app menu. Android controls pinning and how many entries appear. Basic mode skips the JavaScript request.
 
 For the default pair only, run `.venv/bin/python tools/start-widget.py` inside the installation directory. Keep custom scripts under distinct names.

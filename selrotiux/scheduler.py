@@ -319,5 +319,10 @@ def execute(plan, commands, valid):
 
 
 def dispatch():
+    state = shortcuts.ROOT/".updates/state.json"
+    if state.is_file() and Path(__file__).resolve().parents[1]==shortcuts.ROOT:
+        import runpy
+        runpy.run_path(str(shortcuts.ROOT/"tools/boot.py"))["scheduled"]()
+        return
     root = Path.home()/".local/share/selrotiux"
     Scheduler(Store(root),Access(root/"workspace")).check()

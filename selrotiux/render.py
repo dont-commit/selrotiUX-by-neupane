@@ -104,7 +104,7 @@ def render(session, dark, *, encoded=False, frame=False):
         <h1>Your projects, on your phone.</h1>
         <p>Set up a private workspace in Termux. Start with a small colour tool that works offline.</p>"""
         body += link("setup", "Get started  →", "primary")
-        body += '<section><small>Public alpha · GitHub and ZIP import</small></section>'
+        body += '<section><small>Stable · GitHub and ZIP import</small></section>'
     elif page == "setup":
         header = link("back", icon("back") + "Welcome", "up-link") + '<small>1 of 2</small>'
         body = """<h1>Choose a security mode</h1>
@@ -149,6 +149,8 @@ def render(session, dark, *, encoded=False, frame=False):
         body = ('<label class="find settings-find" hidden>'+icon("search")+
                 '<input type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" maxlength="80"></label>'
                 '<p id="settings-empty" role="status" hidden>No matching settings. Try a shorter name.</p>')
+        if getattr(session,"safe_mode",False):
+            body += '<p role="status">Safe mode · JavaScript, background update checks and automatic installation are paused for this session.</p>'
         body += playful.settings(prefs, choices)
         body += projects.tools.settings()
         if prefs.sample == "yes":
@@ -187,7 +189,7 @@ def render(session, dark, *, encoded=False, frame=False):
     title = {"home": "Projects", "dashboard": "My space", "rules": "Resources", "versions": "Updates and export",
              "manage": "Manage project", "busy": "Working", "drawer": "Menu"}.get(page, page.title())
     styles = tuple(name for name,enabled in (
-        ("files.css",page=="files"), ("ai.css",page=="ai" or page.startswith("ai-")),
+        ("updates.css",page=="updates"), ("files.css",page=="files"), ("ai.css",page=="ai" or page.startswith("ai-")),
         ("git.css",page.startswith("git")),
         ("automation.css",page in ("dashboard","commands","routine","files") or page.startswith("schedule")),
         ("doctor.css",page.startswith("doctor") or page=="diagnostics"),

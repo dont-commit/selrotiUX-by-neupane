@@ -236,7 +236,7 @@ Open My space → sliders to move, resize, hide or restore widgets and select a 
 
 ## Workspace tools
 
-In **Settings**, open Runtimes to review Termux packages, Termux add-ons to check integrations, or Recovery to create a local checkpoint. App updates checks a GitHub Releases source you configure. No repository is preset. Command history records project and runtime commands.
+In **Settings**, open Runtimes to review Termux packages, Termux add-ons to check integrations, or Recovery to create a local checkpoint. System updates checks signed stable releases, lets you restart now or later and restores earlier versions offline. See [updates and repair](INSTALLATION.md#updates-and-repair). Command history records project and runtime commands.
 
 Under **Manage → Resources and dependencies**, inspect the main process and choose what happens when the launcher closes. Memory limits are optional and take effect on the next launch. **Updates and export** saves a ZIP in the private inbox. Select an inbox ZIP or check a Git branch to review a replacement. Switching retains the previous folder and resets trust. Use Review rollback to return to it.
 

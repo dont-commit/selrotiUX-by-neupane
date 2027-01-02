@@ -45,7 +45,7 @@ class Tools:
             ("runtimes", "Runtimes", "Python and Node.js packages", None),
             ("integrations", "Termux add-ons", "Check six optional integrations", None),
             ("recovery", "Recovery", "Checkpoints and archived projects", None),
-            ("updates", "App updates", "selrotiUX " + __version__, None),
+            ("updates", "System updates", "selrotiUX " + __version__, None),
             ("history", "Command history", "Review recent commands", None)):
             if key in groups:
                 if html:
@@ -199,20 +199,21 @@ class Tools:
         self.result = ""
 
     def updates(self):
-        html = (f"<h1>App updates</h1><h2>selrotiUX {__version__}</h2>"
-                "<p>Close SelrotiUX and run the verified installer in Termux to update. Use --check to preview changes or --repair to rebuild the launcher environment.</p>")
-        html += "<small>Current installation</small><pre>" + escape(str(shortcuts.ROOT)) + "</pre>"
-        html += self.p.button("shortcuts", "Launch shortcuts", partial(self.open,"shortcuts"), "secondary")
-        url = imports.read_small(self.repo) if self.repo.exists() else ""
+        from .update_ui import Updates
+        html = Updates(self).page()
+        html += '<details><summary>Other repositories · read only</summary>'
+        try:
+            url = imports.read_small(self.repo) if self.repo.exists() else ""
+            if url:
+                imports.git_plan(url, "", Path("unused"))
+        except (OSError,ValueError):
+            url = ""
+            html += "<small>Choose a valid repository for optional notes.</small>"
         if url:
-            imports.git_plan(url, "", Path("unused"))
             html += "<small>" + escape(url) + "</small>"
-            html += self.p.button("check", "Check releases", lambda: self.p.job("Checking GitHub…",
-                partial(host.release, url), lambda data: self.report(" · ".join(data))), "primary")
-            html += self.p.button("github", "Open releases ↗", partial(self.browser, url + "/releases"), "secondary")
-        else:
-            html += "<p>No repository configured. Use the private build ZIP or enter a repository URL. Private checks require SELROTI_RELEASE_TOKEN in Termux.</p>"
-        html += self.p.button("source", "Set release source", self.set_repository, "secondary")
+            html += self.p.button("check-other", "Read release notes", lambda: self.p.job("Checking GitHub…",
+                partial(host.release, url), lambda data: self.report(" · ".join(data))), "secondary")
+        html += self.p.button("source", "Set notes source", self.set_repository, "secondary")+"</details>"
         changes = Path(__file__).resolve().parent.parent / "CHANGELOG.md"
         if changes.is_file():
             html += "<section><h2>What changed</h2><pre>" + escape(imports.read_small(changes)[:1300]) + "</pre></section>"

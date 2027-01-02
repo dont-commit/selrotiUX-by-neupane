@@ -10,14 +10,28 @@ TARGETS = {
     "home": ("SelrotiUX Projects", "Projects", "grid", "lilac"),
     "terminal": ("SelrotiUX Terminal", "Terminal sessions", "terminal", "mint"),
     "commands": ("SelrotiUX Commands", "Command library", "book", "lilac"),
+    "rescue": ("SelrotiUX Recovery", "Recovery menu", "refresh", "sky"),
     "basic": ("SelrotiUX Basic", "Basic mode", "shield", "sky"),
 }
 ROOT = Path(__file__).resolve().parents[1]
+if ROOT.parent.name=="slots" and ROOT.parents[1].name==".updates":
+    ROOT = ROOT.parents[2]
 
 
-def launcher(root, prefix, target="dashboard"):
+def launcher(root, prefix, target="dashboard", legacy=False):
+    if target=="rescue":
+        return f"""#!{prefix}/bin/bash
+umask 077
+cd {quote(str(root))} || exit 1
+exec 9>"$HOME/.local/share/selrotiux/shortcut.lock"
+flock -n 9 || {{ echo 'Close selrotiUX before recovery.'; exit 1; }}
+exec {quote(str(prefix / "bin/python"))} -I tools/boot.py --recovery
+""".encode()
     flags = {"dashboard":"", "basic":" --no-js", "home":" --open home", "files":" --open files",
              "terminal":" --open terminal", "commands":" --open commands", "command":' "$@"'}[target]
+    program = ".venv/bin/python -u -m selrotiux"
+    if target=="command" and not legacy:
+        program = quote(str(prefix / "bin/python"))+" -I -u tools/boot.py"
     return f"""#!{prefix}/bin/bash
 # Selroti UX launcher
 umask 077
@@ -26,13 +40,13 @@ cd {quote(str(root))} || exit 1
 mkdir -p "$HOME/.local/share/selrotiux" || exit 1
 exec 9>"$HOME/.local/share/selrotiux/shortcut.lock"
 flock -n 9 || {{ termux-toast "Selroti UX is open. Use Recents."; exit 0; }}
-exec .venv/bin/python -u -m selrotiux{flags}
+exec {program}{flags}
 """.encode()
 
 
 def paths(home, target):
     name = TARGETS[target][0]
-    return (home / ".shortcuts/tasks" / name, home / ".termux/widget/dynamic_shortcuts" / name)
+    return (home / (".shortcuts" if target=="rescue" else ".shortcuts/tasks") / name, home / ".termux/widget/dynamic_shortcuts" / name)
 
 
 def state(path, body):

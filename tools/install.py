@@ -105,7 +105,7 @@ def save(path, content, mode=0o600):
 
 
 def checkpoint(home, folder):
-    for name in ("preferences.sqlite3", "workspace/records/projects.sqlite3", "routines.sqlite3"):
+    for name in ("preferences.sqlite3", "workspace/records/projects.sqlite3", "routines.sqlite3", "recycle.sqlite3"):
         source = safe(home / ".local/share/selrotiux" / name)
         if source.is_file():
             with closing(sqlite3.connect(source.as_uri()+"?mode=ro", uri=True, timeout=3)) as db:
@@ -156,7 +156,7 @@ def setup(root, wheel, folder, repair):
         raise
 
 
-def install(archive, wheel, version, opts):
+def install(archive, wheel, version, opts, manifest):
     import fcntl
     if sys.version_info < (3,11):
         raise ValueError("Install Python 3.11 or newer with pkg install python python-pip.")
@@ -172,8 +172,8 @@ def install(archive, wheel, version, opts):
     safe(root / ".venv/bin")
     profile = safe(home / ".local/share/selrotiux")
     check_projects(profile)
-    if not all(shutil.which(cmd) for cmd in ("bash", "flock")):
-        raise ValueError("Install bash and util-linux in Termux first.")
+    if not all(shutil.which(cmd) for cmd in ("bash", "flock", "openssl")):
+        raise ValueError("Install bash, util-linux and openssl-tool in Termux first.")
     if shutil.disk_usage(home).free < 128 * 2**20:
         raise ValueError("Free at least 128 MiB before setup.")
     with tempfile.TemporaryDirectory() as tmp:
@@ -184,9 +184,19 @@ def install(archive, wheel, version, opts):
     if not opts.no_command:
         links[prefix / "bin/selrotiux"] = shortcuts["launcher"](root,prefix,"command")
     if not opts.no_shortcuts:
+        for path in shortcuts["paths"](home,"rescue"):
+            links[path] = shortcuts["launcher"](root,prefix,"rescue")
         for path in shortcuts["paths"](home,"dashboard"):
             links[path] = shortcuts["launcher"](root,prefix)
+    upgrade_command = None
+    command = prefix/"bin/selrotiux"
+    if command in links and known:
+        old_command = shortcuts["launcher"](root,prefix,"command",legacy=True)
+        if shortcuts["state"](command,old_command) in ("permissions","ready"):
+            upgrade_command = old_command
     for path, body in links.items():
+        if path==command and upgrade_command:
+            continue
         if shortcuts["state"](path,body) == "conflict":
             raise ValueError(f"Custom file or link protected · {path}. Use --no-command or --no-shortcuts.")
     print(f"SelrotiUX {version} · {'Update' if known else 'Fresh installation'}")
@@ -194,7 +204,7 @@ def install(archive, wheel, version, opts):
     print("Python",sys.version.split()[0],"· GUI binding", "rebuild" if opts.repair else
           ("ready" if binding(python) else "setup needed"))
     for path in links:
-        print(shortcuts["state"](path,links[path]), path)
+        print("upgrade" if path==command and upgrade_command else shortcuts["state"](path,links[path]), path)
     for addon in ("gui", "widget"):
         result = subprocess.run(["pm","path","com.termux."+addon],capture_output=True,timeout=8)
         if b"package:" not in result.stdout:
@@ -231,6 +241,10 @@ def install(archive, wheel, version, opts):
         for path, old in changed.items():
             if old is not None:
                 save(backup / "files" / path.relative_to(root),old)
+        with tempfile.TemporaryDirectory() as tmp:
+            core = Path(tmp)/"updater.py"
+            core.write_bytes(contents["selrotiux/updater.py"])
+            legacy = runpy.run_path(str(core))["Manager"](root,home).capture_previous(known)
         setup(root,wheel,backup,opts.repair)
         written, added, modes = [], [], {}
         try:
@@ -244,6 +258,11 @@ def install(archive, wheel, version, opts):
                             "assert selrotiux.__version__ == sys.argv[2]",str(root),version],
                            check=True,timeout=30)
             for path, body in links.items():
+                if path==command and upgrade_command:
+                    if shortcuts["state"](command,upgrade_command)=="conflict":
+                        raise ValueError("Launcher changed during installation.")
+                    save(command,body,0o700)
+                    continue
                 state = shortcuts["state"](path,body)
                 if state == "permissions":
                     modes[path] = path.stat().st_mode & 0o777
@@ -252,7 +271,19 @@ def install(archive, wheel, version, opts):
                     added.append(path)
             hashes = {name:digest(value) for name,value in contents.items()}
             save(receipt,json.dumps(dict(format=1,version=version,hashes=hashes),sort_keys=True).encode())
+            manager = runpy.run_path(str(root/"selrotiux/updater.py"))["Manager"](root,home)
+            save(manager.base/"binding.whl",wheel)
+            if not manager.state.exists() or not manager.load()["versions"]:
+                manager.stage(manifest+b"\n"+archive,expected=version)
+                manager.switch(version,held=True,legacy=legacy)
+            elif manager.load()["versions"][0]["version"]!=version:
+                manager.stage(manifest+b"\n"+archive,expected=version)
+                manager.switch(version,held=True)
+            elif opts.repair:
+                manager.repair(held=True)
         except BaseException:
+            if upgrade_command and shortcuts["state"](command,links[command])=="ready":
+                save(command,upgrade_command,0o700)
             for path in reversed(added):
                 if shortcuts["state"](path,links[path]) == "ready":
                     path.unlink()
@@ -275,7 +306,7 @@ def install(archive, wheel, version, opts):
         print("Refresh the Termux widget and tap tasks/SelrotiUX.")
 
 
-def main(payload, checksum, wheel, version):
+def main(payload, checksum, wheel, version, manifest):
     os.umask(0o077)
     parser = ArgumentParser(description="Install SelrotiUX locally without network downloads.")
     parser.add_argument("--yes", action="store_true", help="Apply the displayed plan without prompting")
@@ -284,6 +315,6 @@ def main(payload, checksum, wheel, version):
     parser.add_argument("--no-shortcuts",action="store_true",help="Skip Termux:Widget scripts")
     parser.add_argument("--no-command",action="store_true",help="Skip the selrotiux command")
     try:
-        install(decode(payload,checksum), decode(wheel,WHEEL_SHA), version, parser.parse_args())
+        install(decode(payload,checksum), decode(wheel,WHEEL_SHA), version, parser.parse_args(), b64decode(manifest,validate=True))
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError, sqlite3.Error) as exc:
         sys.exit("Setup stopped · " + str(exc))

@@ -14,6 +14,14 @@ python tools/package.py
 
 Node is only needed for the optional host syntax check. The packager uses an explicit file list and fixed ZIP metadata. It outputs a source ZIP and SHA-256 checksum under dist. It excludes local environments, device captures, databases, SSH tools and Git metadata. Update the allowlist when adding source files. Building locally does not publish a release.
 
+## Stable releases
+
+Use a clean public checkout. Publisher tools need Git, GitHub CLI, Node.js and Python with `cryptography` and `detect-secrets`. Add the release notes to the top of CHANGELOG.md. Stage new files and update the package allowlist. Run `python tools/release.py X.Y.Z --wheel PATH` to prepare a stable release. The script scans tracked files, runs tests, builds the source, offline installer, signed manifest and update file, and pins the installer checksum.
+
+Keep the publisher key private. On Windows the default is a current-user DPAPI protected file in the local application data folder under `selrotiUX-publisher`. An authorized publisher may instead supply the path to the matching raw 32-byte key using `SELROTI_SIGNING_KEY`. Keep a secure backup separate from this computer. The builder refuses a mismatched key.
+
+Test on an isolated Termux profile and verify migration, rollback and failed updates. Commit the reviewed changes. Repeat the command with `--publish` to tag the reviewed commit, upload a draft, verify asset hashes, publish as latest and advance main. Use the same toolchain to reproduce the installer checksum.
+
 ## Offline distribution
 
 Download the pinned wheel with `python -m pip download --no-deps --only-binary=:all: --require-hashes -r requirements.txt -d .venv`. Run `python tools/distribute.py --wheel PATH/termuxgui-0.1.6-py3-none-any.whl`. The default wheel directory is .venv. Use the unchanged [Termux:GUI Python binding](https://github.com/tareksander/termux-gui-python-bindings) wheel with its included MPL-2.0 license. The builder verifies the pinned digest and embeds the wheel and allowlisted ZIP into a Bash installer. Both artifacts have SHA-256 sidecars. Share the checksum through a trusted channel. Test with a disposable HOME and `--no-command` to avoid installing a command into the shared Termux prefix.

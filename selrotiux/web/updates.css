@@ -1,0 +1,11 @@
+.page-updates .release-card,.page-updates .release-ready{border-radius:26px;padding:22px;margin:16px 0;background:#c4e2ff;color:#192f48;display:grid;gap:6px}
+.page-updates .release-card strong{font-size:1.48rem;letter-spacing:-.035em}
+.page-updates .release-mark{width:52px;height:52px;display:grid;place-items:center;background:#254e7a;color:white;border-radius:19px;margin-bottom:14px;transform:rotate(-7deg)}
+.page-updates .release-mark svg{width:30px;height:30px}
+.page-updates .release-ready{background:#acf0d9;color:#163a30}
+.page-updates .release-card small,.page-updates .release-ready p{color:inherit}
+.page-updates h2{margin-block:20px 8px}
+.page-updates .release-notes{white-space:pre-line;overflow-wrap:anywhere}
+.page-updates details{padding:14px 0;border-bottom:1px solid var(--line)}
+.page-updates summary{font-weight:600;min-height:44px;align-content:center}
+.page-updates small{display:block;margin-top:4px}

@@ -1,5 +1,13 @@
 # Security boundaries
 
+## Stable updates
+
+The initial installer trusts this repository and checks the offline installer against a pinned SHA-256 digest. After setup, the launcher verifies Ed25519 signatures with the installed public key and OpenSSL. The manifest covers the product, version, data compatibility, GUI binding, archive length and SHA-256 digest. Keep the signing key outside the repository. A new trust anchor or incompatible data format requires a reviewed installer.
+
+Daily checks contact GitHub after launch. Automatic downloads require a confirmed Wi-Fi connection and a newer signed release. Installation on launch is off by default. Disable checks under System updates to avoid automatic network requests. Third-party release sources cannot provide executable updates. Earlier alpha copies are local snapshots verified against their existing receipt. They predate signed updates.
+
+Processes sharing the Termux account can modify the launcher and its trust store. Avoid untrusted scripts. Code rollback preserves current data and is separate from restoring a checkpoint. The recovery supervisor can only handle failures it observes before the first screen is prepared.
+
 ## Optional AI
 
 Only requests for AI suggestions or generation need a provider. API keys are entered in a separate native dialog with screenshot protection, kept in process memory and sent only as authentication to the selected endpoint. A keyboard, password manager or clipboard may separately handle pasted secrets. Decline Android password saving if you want session-only use. Never put secrets in model IDs, URLs or chat. Nonsecret connection preferences, request counters and reported token counts are stored in preferences SQLite and can be included in backups.

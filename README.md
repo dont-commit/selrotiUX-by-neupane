@@ -2,7 +2,7 @@
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Public alpha 0.33.0a2](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.33.0a2) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Stable 0.34.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.34.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -18,6 +18,12 @@ Press Y if asked to close selrotiUX.
 This runs the [setup script](install.sh) from GitHub. It installs missing Termux packages, checks the downloaded release against a pinned SHA-256 digest and asks before installing the launcher. Prefer to review the download yourself? Follow the [offline installation steps](INSTALLATION.md).
 
 Type **`selrotiux`** to launch. Choose **Strict** on first use and try the built-in **Rang** palette editor. No account, API key or shared storage access is needed. Run `selrotiux --no-js` for Basic mode with fewer touch features.
+
+## Updates and recovery
+
+Already on the public alpha? Close the app, stop running projects and run the quick-start command once. After that, open **Settings → System updates**. There is one stable release channel. Checks run after launch at most once a day after a successful check. You can turn them off. Installation requires a tap unless you turn on automatic installation.
+
+To go back, choose **Version history → Restore**. If the app cannot open, run `selrotiux --rollback` in Termux or open **SelrotiUX Recovery** in Termux:Widget. [More recovery options](INSTALLATION.md#updates-and-repair).
 
 ## What you can do
 
@@ -59,7 +65,7 @@ If selrotiUX saves you time, you can support development with a one-time donatio
 
 ## Risks and limitations
 
-- **Back up important files first.** This is an alpha. Recovery checkpoints cover app records. They do not include every project file. Editing a linked folder changes the original.
+- **Back up important files first.** Recovery checkpoints cover app records. They do not include every project file. Editing a linked folder changes the original.
 - **Run only code you trust.** Projects, package scripts, scheduled commands and both full-access AI levels can use Termux permissions to read, change, upload or delete files. The Files write locks do not constrain shell commands.
 - **Keep secrets out of AI requests.** Full access automatically sends recent command output to the provider. Redaction can miss credentials. Untrusted output can mislead a model. Unrestricted tasks can incur ongoing charges.
 - **Stopping does not undo changes.** Detached processes may continue. Android may delay scheduled work or interrupt a running task. Check logs before retrying.

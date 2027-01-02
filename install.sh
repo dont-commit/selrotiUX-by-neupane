@@ -9,8 +9,8 @@ install_selrotiux() {
         exit 1
     fi
 
-    local version=0.33.0a2
-    local expected=5f1fb4d0863ca067ad8dd83ba1faa062f626c84938ddb317a8b5ae31f35ca0a0
+    local version=0.34.0
+    local expected=43fa9accb37e4f05a6fadd050a03ebc0caf4785bb2cf7eaae1f6f1c89d3d3247
     local name="selrotiux-$version-install.sh"
     local url="https://github.com/dont-commit/selrotiUX-by-neupane/releases/download/v$version/$name"
 
@@ -27,7 +27,7 @@ install_selrotiux() {
 
     local -a missing=()
     local package
-    for package in python python-pip termux-am util-linux; do
+    for package in python python-pip termux-am util-linux openssl-tool; do
         if [[ $(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true) != 'install ok installed' ]]; then
             missing+=("$package")
         fi

@@ -484,6 +484,8 @@ class Launcher:
         cadence = f"Every {seconds}s" if seconds else "Manual"
         html = f'<div class="row cadence-row"><small>{icon("clock")}<time id="stamp">{data["time"]}</time> · <span id="cadence" data-active="{cadence}">Manual</span></small>'
         html += self.p.link("refresh", icon("refresh") + "Refresh") + "</div>"
+        from .update_ui import banner
+        html += banner(self.p)
         html += self.p.automation.dashboard()
         if not active and not self.p.automation.watch:
             return header, html + "<p>Add a widget with Edit to see project and device information.</p>"

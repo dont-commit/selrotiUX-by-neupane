@@ -3,6 +3,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from heapq import heappush, heapreplace
 import os
+from .shortcuts import ROOT as INSTALL_ROOT
 from pathlib import Path
 import re
 import sqlite3
@@ -16,7 +17,7 @@ AGES = (7, 30, 90)
 MAX_BATCH = 100
 MAX_SUGGESTIONS = 500
 MAX_ENTRIES = 120000
-APP = Path(__file__).resolve().parents[1]
+APP = INSTALL_ROOT
 KINDS = {
     "Code & configs": "#21604e", "Dependencies": "#8251bf", "Builds": "#b45929",
     "Caches": "#3768b9", "Temporary": "#b23b65", "Archives": "#9b730d",

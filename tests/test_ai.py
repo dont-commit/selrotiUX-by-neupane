@@ -142,7 +142,7 @@ class Assistant(unittest.TestCase):
         self.click("ai-settings")
         self.click("providers")
         self.click("provider-nvidia")
-        self.p.window.prompt.return_value={"ai-secret":"test-secret-value"}
+        self.p.window.prompt.return_value={"ai-secret":"test-secret-value"}  # pragma: allowlist secret
         self.assertNotIn("test-secret-value",self.click("key"))
         self.click("test")
         self.request.assert_not_called()

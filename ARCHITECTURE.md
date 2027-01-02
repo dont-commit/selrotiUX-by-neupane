@@ -1,6 +1,6 @@
 # selrotiUX · architecture
 
-## Rendering and navigation · 0.33.0a2
+## Rendering and navigation · 0.34.0
 
 Projects reads a count and one page in the same SQLite snapshot for All, Favourites, Recent and folder views. Text search and Running still evaluate the full candidate list. Long presses route through the current frame to explicit confirmations.
 
@@ -87,7 +87,7 @@ Catalogue version 4 adds the previous version link, exit rule, RSS limit, rotati
 
 The process owner uses Linux start ticks and the boot clock for per-leader metrics. With a limit enabled, it checks resident memory at two-second intervals and terminates its owned group when the leader crosses that threshold. The default uses a blocking wait. A normal launcher exit applies the optional close rule. Android can still interrupt cleanup.
 
-Settings keeps package transactions, [GitHub Releases](https://docs.github.com/en/rest/releases/releases) and project sources separate. Package changes compare the reviewed APT simulation with a second simulation before execution. Release checks inspect up to 20 releases with numeric, alpha, beta or rc tags. The user installs the source ZIP manually. Daily and manual checkpoints use the SQLite backup API with integrity checks. Recovery runs offline before the GUI opens.
+Settings keeps package transactions, [GitHub Releases](https://docs.github.com/en/rest/releases/releases) and project sources separate. Package changes compare the reviewed APT simulation with a second simulation before execution. The stable supervisor runs outside version directories. Downloads use a fixed GitHub release path, signed metadata and a verified ZIP. The launcher atomically selects a prepared slot after probing disposable database copies. The scheduler resolves the same slot and skips unconfirmed first launches. Project data and the compatible Python environment are shared. Other release sources provide read-only notes. Daily and manual checkpoints use the SQLite backup API with integrity checks. Recovery runs offline before the GUI opens.
 
 ## Phase 5
 

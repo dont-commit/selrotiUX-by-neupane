@@ -1,6 +1,7 @@
 """Termux file operations. Only known roots, never follow links below them."""
 from contextlib import contextmanager
 import os
+from .shortcuts import ROOT as INSTALL_ROOT
 from pathlib import Path
 import secrets
 import stat
@@ -30,7 +31,7 @@ class Access:
         if path.is_relative_to(self.workspace.parent) or any(p.casefold() == ".selroti-recycle" for p in path.parts):
             return 3
         if (root == self.system or any(p.startswith(".") for p in path.relative_to(root).parts)
-                or path.is_relative_to(Path(__file__).resolve().parents[1])
+                or path.is_relative_to(INSTALL_ROOT)
                 or (root == self.shared and path != root and
                     path.relative_to(root).parts[0].casefold() == "android")):
             return 2

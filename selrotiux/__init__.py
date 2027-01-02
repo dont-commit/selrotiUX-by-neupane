@@ -1,2 +1,2 @@
 """selrotiUX."""
-__version__ = "0.33.0a2"
+__version__ = "0.34.0"

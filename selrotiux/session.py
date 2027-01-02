@@ -64,12 +64,24 @@ class Session:
         self.prefs = new
 
     def local_connect(self):
+        if getattr(self,"browser",False) or getattr(self,"safe_mode",False):
+            raise ValueError("Open Local Connect on the phone.")
         if not getattr(self, "connect", None):
             from .connect_ui import Connect
             self.connect = Connect(self)
         self.connect.open()
 
     def back(self):
+        if self.page=="connect" and getattr(self,"connect",None):
+            if self.connect.pending_visit:
+                self.connect.pending_visit = None
+            elif self.connect.manage:
+                self.connect.manage = False
+            elif self.connect.resetting:
+                self.connect.resetting = False
+            else:
+                self.page = self.connect.origin
+            return
         if self.page in AI_PAGES:
             return self.projects.ai.back()
         if self.page in DISTRO_PAGES:

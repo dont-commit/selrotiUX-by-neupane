@@ -16,7 +16,9 @@ def up(session):
     """The label describes the current area. Both Back controls share routing."""
     p, page = session.projects, session.page
     area = "Projects"
-    if page=="ai":
+    if page=="connect" and session.connect.origin=="dashboard":
+        area = "My space"
+    elif page=="ai":
         area = {"drawer":"Menu","settings":"Settings","home":"Projects","files":"Files"}.get(p.ai.origin,"My space")
     elif page.startswith("ai"):
         area = "Selroti AI"

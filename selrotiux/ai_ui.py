@@ -207,7 +207,7 @@ class Assistant:
             ("limited","shield","Full access · Limited","Hold 3 seconds. Approve each command. Up to 8 commands, 5 minutes each."),
             ("unrestricted","terminal","Full access · Unrestricted","Hold 5 seconds. No command approvals, time limit or request cap.")):
             if level!="normal" and getattr(self.p.session,"browser",False):
-                note = "On your phone · "+note
+                note = note.split(". ",1)[1] if getattr(self.p.session,"full_control",False) else "On your phone · "+note
             fn = self.back if level=="normal" else partial(self.full_task,level)
             html += self.b("level-"+level,icon(glyph)+"<span>"+title+"<small>"+note+"</small></span>"+icon("next"),fn,"access-choice "+level)
         return html
@@ -242,6 +242,8 @@ class Assistant:
                  '<small>Stop or leave the app to end access. Changes and detached processes may persist.</small>')
         html += self.b("cancel-access","Cancel",self.back,"secondary")
         if getattr(self.p.session,"browser",False):
+            if getattr(self.p.session,"full_control",False):
+                return html + self.b("run-ai-task","Run "+mode.lower()+" task",self.run_desktop,"primary")
             return html + self.b("ask-phone","Request approval on phone",self.ask_phone,"primary")
         html += (f'<button id="grant-access" data-seconds="{seconds}" type="button" hidden><span>Hold {seconds} seconds · {mode}</span></button>'
                  '<small id="grant-hint">Full access requires WebView JavaScript.</small>')
@@ -261,6 +263,15 @@ class Assistant:
                 or not seconds or hold[:4]!=(self.p.session.prefix,self.task,self.config,self.level)
                 or not seconds<=time.monotonic()-hold[4]<=seconds+3):
             raise ValueError("No access granted. Hold continuously until the task starts.")
+        self.start_task()
+
+    def run_desktop(self):
+        s = self.p.session
+        if (not getattr(s,"browser",False) or not getattr(s,"full_control",False)
+                or s.page!="ai-access" or not self.task or not self.ready()
+                or self.level not in full_access.HOLDS):
+            raise ValueError("Open the task in a full control session.")
+        self.p.window.check()
         self.start_task()
 
     def ask_phone(self):

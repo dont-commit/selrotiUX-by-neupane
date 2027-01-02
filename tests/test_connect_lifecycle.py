@@ -11,6 +11,22 @@ from selrotiux.file_access import Access
 
 
 class Lifecycle(unittest.TestCase):
+    def test_always_requires_current_network_and_live_lease(self):
+        import threading
+        srv = Server.__new__(Server)
+        srv.network = platform.Network("10.23.8.17", "255.255.255.0", 73)
+        srv.done = threading.Event()
+        srv.pulse = platform.uptime()-100
+        with patch.object(platform, "current", return_value=srv.network) as probe:
+            self.assertRaises(OSError,srv.check)
+            srv.visit = lambda: True
+            srv.check()
+            probe.return_value = platform.Network(srv.network.ip,srv.network.mask,83)
+            self.assertRaises(OSError,srv.check)
+            probe.return_value = srv.network
+            srv.visit = lambda: False
+            self.assertRaises(OSError,srv.check)
+
     def test_network_loss(self):
         import threading
         import time

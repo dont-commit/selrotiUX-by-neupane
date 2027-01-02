@@ -83,9 +83,15 @@ class Remote:
         hold, self.hold = self.hold, None
         if not hold or hold[0] != frame or not 5 <= self.clock()-hold[1] <= 8:
             raise ValueError("Hold continuously for five seconds to open the terminal.")
+        self.start(self.clock() + 900)
+
+    def start(self, deadline):
+        self.check("waiting")
+        if deadline <= self.clock():
+            raise ValueError("Access expired.")
         self.shell = open_shell()
         self.phase = "live"
-        self.deadline = self.clock() + 900
+        self.deadline = deadline
 
     def input(self, data):
         self.check("live")
@@ -205,7 +211,12 @@ def exchange(server, pair, remote, sid, ws, conn):
                         remote.attach(data.decode("ascii"))
                         attached = True
                         deadline = time.monotonic()+10
-                        send(events.TextMessage(data="waiting"))
+                        if pair.visit:
+                            pair.check_grant()
+                            pair.registry.record(pair.key, "Terminal · Always Connected")
+                            remote.start(pair.visit.until)
+                        else:
+                            send(events.TextMessage(data="waiting"))
                         continue
                     if not started or not secrets.compare_digest(data[:16], nonce):
                         return

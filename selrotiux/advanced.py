@@ -36,6 +36,7 @@ class Tools:
         groups = {"file-access":"Workspace tools","doctor":"System and software","recovery":"Maintenance"}
         for key, title, desc, callback in (
             ("file-access", "Files", "Visibility and write access", self.p.files.settings),
+            ("connect","Local Connect","Use this phone from a browser",self.p.session.local_connect),
             ("ai-settings", "AI settings", "Provider and preferences", self.p.ai.settings),
             ("distros", "Linux distros", "PRoot-Distro containers and backups", partial(self.p.distros.open, "settings")),
             ("commands", "Command library", "Saved commands, routines and widgets", partial(self.p.automation.open, "settings")),
@@ -47,6 +48,8 @@ class Tools:
             ("recovery", "Recovery", "Checkpoints and archived projects", None),
             ("updates", "System updates", "selrotiUX " + __version__, None),
             ("history", "Command history", "Review recent commands", None)):
+            if key=="connect" and (getattr(self.p.session,"safe_mode",False) or getattr(self.p.session,"browser",False)):
+                continue
             if key=="updates" and getattr(self.p.session,"browser",False):
                 html += '<p class="muted">Manage selrotiUX updates on the phone.</p>'
                 continue

@@ -48,6 +48,60 @@ class Access(unittest.TestCase):
         self.assertIn("error",core.perform(a,"/request-terminal",{}))
         self.assertEqual(trust.Registry(self.root).lookup(self.key,self.host),"Viewer")
 
+    def test_always_one_browser_expiry_and_revocation(self):
+        from selrotiux.connect.always import Visit
+        visit = Visit(self.root,self.key,self.host,self.root)
+        other = "ab"*32
+        for key in (self.key,other):
+            self.registry.enroll(key,self.host)
+            self.registry.change(key,"Full")
+        with patch("selrotiux.connect.platform.uptime",side_effect=lambda:self.now):
+            visit.marker.touch()
+            visit.until = 28800
+            def signed_in():
+                pair = Pairing(lambda:self.now,self.registry,"trusted",visit)
+                self.assertRaises(ValueError,pair.request,pair.code,"pc")
+                self.assertRaises(ValueError,pair.authenticate,self.host,"pc",dict(key=other))
+                self.assertRaises(ValueError,pair.authenticate,"other","pc",dict(key=self.key))
+                data = dict(key=self.key)
+                data["challenge"] = pair.authenticate(self.host,"pc",data)
+                with patch.object(trust,"verify"):
+                    pair.authenticate(self.host,"pc",data)
+                return pair
+            pair = signed_in()
+            self.now = 15000
+            self.assertTrue(pair.valid(pair.sid,touch=True))
+            self.assertEqual(pair.deadline,28800)
+            self.assertTrue(core.allows(pair,"desktop"))
+            self.registry.change(self.key,"Workspace")
+            self.assertRaises(ValueError,pair.check_grant)
+            self.assertFalse(pair.sid)
+            self.registry.change(self.key,"Full")
+            pair = signed_in()
+            visit.marker.unlink()
+            self.assertTrue(pair.expired())
+            visit.marker.touch()
+            pair = signed_in()
+            self.now = visit.until
+            self.assertFalse(pair.valid(pair.sid))
+
+    def test_always_phone_hold_once(self):
+        from selrotiux.connect.always import Visit
+        visit = Visit(self.root,self.key,self.host,self.root)
+        self.registry.enroll(self.key,self.host)
+        with patch("selrotiux.connect.platform.uptime",side_effect=lambda:self.now):
+            visit.arm("test")
+            self.now += 5
+            self.assertRaises(ValueError,visit.validate,"test")
+            self.registry.change(self.key,"Full")
+            visit.arm("test")
+            self.now += 4.9
+            self.assertRaises(ValueError,visit.validate,"test")
+            visit.arm("test")
+            self.now += 5.2
+            visit.validate("test")
+            self.assertRaises(ValueError,visit.validate,"test")
+
     def test_browser_permissions(self):
         self.registry.enroll(self.key,self.host)
         for mode in ("background","trusted"):

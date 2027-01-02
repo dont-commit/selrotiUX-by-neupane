@@ -148,7 +148,7 @@ def respond(conn, wire, status, body, mime="application/json", setting="", termi
 
 
 class Server:
-    def __init__(self, network, root, library, info=None, mode="pair", lease=None):
+    def __init__(self, network, root, library, info=None, mode="pair", lease=None, visit=None):
         self.network = network
         self.host = f"{network.ip}:{PORT}"
         self.lock = threading.RLock()
@@ -157,7 +157,8 @@ class Server:
         self.clients = set()
         self.registry = trust.Registry(root)
         self.mode, self.lease = mode, lease
-        self.pair = Pairing(registry=self.registry, mode=mode)
+        self.visit = visit
+        self.pair = Pairing(registry=self.registry, mode=mode, visit=visit)
         self.hosts = {self.host} if not info or network.ip == info.ip else set()
         self.alias = getattr(info, "name", "")
         if self.alias:
@@ -215,7 +216,9 @@ class Server:
         return self.data
 
     def check(self):
-        if (self.done.is_set() or platform.uptime() - self.pulse > 2
+        visit = getattr(self, "visit", None)
+        if (self.done.is_set() or (not visit and platform.uptime() - self.pulse > 2)
+                or (visit and not visit())
                 or time.time() >= getattr(self, "expires", float("inf"))
                 or (getattr(self, "lease", None) and not self.lease())
                 or platform.current() != self.network):
@@ -232,6 +235,10 @@ class Server:
                             self.pair = Pairing(registry=self.registry, mode=self.mode)
                         else:
                             self.stop("Pairing or session ended.")
+                            break
+                    elif self.visit and self.pair.state == "waiting":
+                        if self.registry.lookup(self.visit.key,self.visit.host) != "Full":
+                            self.stop("Browser access changed.")
                             break
                     elif self.pair.state == "viewer" and self.pair.key:
                         try:
@@ -262,6 +269,8 @@ class Server:
             self.data = None
             self.pair.close()
             self.listener.close()
+            if getattr(self,"visit",None):
+                self.visit.close()
             for conn in self.clients:
                 try:
                     conn.shutdown(socket.SHUT_RDWR)

@@ -42,6 +42,8 @@ class Desktop:
         self.cv = threading.Condition()
         self.conn = self
         self.working = True
+        self.full_control = False
+        self.allow_browser_ai = True
         self.closed = threading.Event()
 
     @property
@@ -115,13 +117,19 @@ class Desktop:
                   or not self.status.approval.approve(command)):
                 raise ValueError("This command is no longer waiting.")
 
-    def approve(self, frame, directory):
+    def approve(self, frame, directory, full_control=False):
         hold, self.hold = self.hold, None
         if (self.phase != "waiting" or self.expired() or not hold or frame != hold[0]
                 or not HOLD <= self.clock()-hold[1] <= 8):
             raise ValueError("Hold continuously for five seconds to open the full app.")
+        self.start(directory, self.clock()+LIMIT, full_control)
+
+    def start(self, directory, deadline, full_control):
+        if self.phase != "waiting" or self.expired() or deadline <= self.clock():
+            raise ValueError("Desktop request ended.")
+        self.full_control = full_control
         self.phase = "live"
-        self.deadline = self.clock()+LIMIT
+        self.deadline = deadline
         self.thread = threading.Thread(target=self.run, args=(directory,), daemon=True)
         self.thread.start()
 
@@ -172,6 +180,16 @@ class Desktop:
                 self.prompt_data = None
                 self.cv.notify_all()
                 return {"working":True}
+            if op == "command" and self.full_control:
+                nonce = body.get("command")
+                if not isinstance(nonce,str):
+                    raise ValueError
+                try:
+                    self.phone_action(body.get("job"),nonce)
+                except ValueError:
+                    # A simultaneous stop or approval won the race. Refresh.
+                    pass
+                return {"working":True}
             if op in ("help","pause"):
                 if not self.status or self.job_id != body.get("job"):
                     return {"working":True}
@@ -201,6 +219,7 @@ class Desktop:
                 review = self.status.approval.snapshot() if self.status.approval else None
                 return {"working":True, "job":self.message, "status":self.status.snapshot(),
                         "review":review[1] if review else None,
+                        "command":review[0] if review and self.full_control else None,
                         "log":self.status.terminal(), "jobId":self.job_id, "help":self.help_state}
             if self.working:
                 return {"working":True}
@@ -372,7 +391,7 @@ class Desktop:
             return
         if ((action == "updates" and s.page!="packages") or action in
                 ("connect","connect-status","see-update","build-info","grant-task")):
-            raise ValueError("Use the phone for trust, system updates and elevated AI access.")
+            raise ValueError("Use the phone for pairing and launcher updates.")
         if s.page=="manage" and action in ("live","external"):
             p.preview()
             self.extra["watch"] = action=="live"
@@ -402,6 +421,7 @@ class Desktop:
             db = storage.open_store(directory)
             self.session = s = Session(db)
             s.browser = True
+            s.full_control = self.full_control
             s.page = "dashboard"
             s.projects.window = self
             url = None

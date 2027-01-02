@@ -55,6 +55,8 @@
     by("feed").replaceChildren();
     activity = jobId = null;
     work.querySelector("pre").textContent="";
+    by("command").hidden=true;
+    by("command").onclick=null;
     by("pause").onclick=null;
     work.close();
   }
@@ -118,6 +120,13 @@
       const r=await post("request-app");
       if(r.error){by("message").textContent=r.error;by("start").hidden=false;return;}
       ticket=r.ticket;
+      if(r.always){
+        by("title").textContent="Always Connected";
+        by("message").textContent="Opening your workspace…";
+        by("stop").hidden=false;
+        schedule(5);
+        return;
+      }
       by("title").textContent="Check your phone";
       by("message").textContent="Match this number, then hold Allow full app for five seconds. Keep Local Connect open on your phone.";
       by("number").textContent=r.match;
@@ -261,7 +270,10 @@
     jobId=r.jobId;
     const [now,earlier,elapsed,pause]=r.status;
     work.querySelector("h2").textContent=r.job;
-    work.querySelector("p").textContent=r.review?"Waiting for command approval on your phone":now;
+    const command=by("command");
+    command.hidden=!r.command;
+    command.onclick=r.command?()=>send({op:"command",job:r.jobId,command:r.command}):null;
+    work.querySelector("p").textContent=r.command?"Review this command before running it":r.review?"Waiting for command approval on your phone":now;
     work.querySelector("small").textContent=elapsed;
     const log=work.querySelector("pre");
     log.textContent=r.review || (r.log ? "" : earlier);
@@ -435,6 +447,12 @@
     csrf=data.csrf;
     if(data.level!=="Full"||!data.device||data.background){
       by("message").textContent="Choose Full under Trusted browsers on your phone, then connect in the foreground.";
-    }else by("start").hidden=false;
+    }else{
+      if(data.always){
+        by("start").textContent="Open full app";
+        by("message").textContent="Always Connected · "+Math.ceil(data.always/60)+" min left. You can run commands and change files while the phone is locked.";
+      }
+      by("start").hidden=false;
+    }
   }).catch(failed);
 })();

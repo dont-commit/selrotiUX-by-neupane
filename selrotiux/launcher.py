@@ -10,6 +10,7 @@ from . import playful
 from .organize import ICONS, INTERVALS, WIDGETS
 
 PATHS = {
+    "connect":"M3 14V6q0-2 2-2h14q2 0 2 2v9H10M2 19h20M8 9q4-4 8 0m-6 2q2-2 4 0",
     "help": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.4 2.65Q12 12.4 12 14M12 17h.01",
     "space": "M3 11Q3 9 4.5 8L10 3.7Q12 2 14 3.7L19.5 8Q21 9 21 11V18Q21 21 18 21H6Q3 21 3 18ZM9 15.5Q12 19 15 15.5",
     "cog": "M10 2h4l.8 2.6 2 .95 2.5-.8 2 3.5-1.85 2V13.7l1.85 2-2 3.5-2.5-.8-2 .95L14 22h-4l-.8-2.65-2-.95-2.5.8-2-3.5 1.85-2v-3.45l-1.85-2 2-3.5 2.5.8 2-.95ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
@@ -440,6 +441,8 @@ class Launcher:
         return html
 
     def inspect_widget(self, key):
+        if key=="connect":
+            return self.s.local_connect()
         if key == "terminals":
             terminals = self.p.terminals
             active = [item for item in terminals.items if not item.closed.is_set()]
@@ -471,6 +474,8 @@ class Launcher:
     def dashboard(self):
         b = self.p.button
         widgets, seconds = self.org.dashboard()
+        if getattr(self.s,"browser",False) or getattr(self.s,"safe_mode",False):
+            widgets = [w for w in widgets if w["kind"]!="connect"]
         active = [w for w in widgets if w["enabled"]]
         self.dashboard_keys = [w["kind"] for w in active]
         keys = self.dashboard_keys if self.manual else [k for k in self.dashboard_keys if k != "battery"]

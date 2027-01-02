@@ -38,10 +38,10 @@ class BrowserWindow(unittest.TestCase):
             time.sleep(.02)
         self.fail("Window did not respond")
 
-    def open(self):
+    def open(self,full_control=False):
         self.app.arm("phone")
         self.now = 5.3
-        self.app.approve("phone",self.root)
+        self.app.approve("phone",self.root,full_control)
         return self.poll()["frame"]
 
     def click(self,frame,link):
@@ -109,13 +109,13 @@ class BrowserWindow(unittest.TestCase):
         self.assertEqual(sample["page"],"ai-mini")
         self.assertFalse(sample["tools"])
 
-    def ask(self, level):
+    def ask(self, level, full_control=False):
         from selrotiux import ai
         db = storage.open_store(self.root)
         ai.preferences(db)
         ai.save(db,ai.Config("local","test","http://127.0.0.1:11434/v1/chat/completions"))
         db.close()
-        frame = self.open()
+        frame = self.open(full_control)
         for key in ("desk-ai","full-access"):
             frame = self.navigate(frame,key)["frame"]
         prompt = self.navigate(frame,"level-"+level)["prompt"]
@@ -123,6 +123,12 @@ class BrowserWindow(unittest.TestCase):
         frame = self.poll()["frame"]
         self.assertEqual(frame["page"],"ai-access")
         self.assertFalse(frame["tools"])
+        if full_control:
+            self.assertNotIn("/ask-phone",frame["body"])
+            self.assertIn("/run-ai-task",frame["body"])
+            self.app.request(dict(ticket=self.app.ticket,op="event",token=frame["token"],url=frame["prefix"]+"run-ai-task"))
+            return
+        self.assertNotIn("/run-ai-task",frame["body"])
         self.app.request(dict(ticket=self.app.ticket,op="event",token=frame["token"],url=frame["prefix"]+"ask-phone"))
         return self.until_field("permission")
 
@@ -133,6 +139,27 @@ class BrowserWindow(unittest.TestCase):
                 return reply
             time.sleep(.02)
         self.fail("No "+key)
+
+    def test_full_control_limited_checks_exact_command_in_browser(self):
+        from selrotiux import ai, full_access
+        with patch.object(ai,"request",side_effect=[('{"command":"echo 6"}',4),('{"answer":"Done"}',2)]), patch.object(full_access,"execute",return_value=(0,"6")) as execute:
+            self.ask("limited",True)
+            pending = self.until_field("command")
+            msg = dict(ticket=self.app.ticket,op="command",job=pending["jobId"],command=pending["command"])
+            self.app.request(msg | {"job":"old"})
+            self.app.request(msg | {"command":"old"})
+            execute.assert_not_called()
+            self.app.request(msg)
+            self.assertIn("Done",self.poll()["frame"]["body"])
+            execute.assert_called_once()
+
+    def test_full_control_unrestricted_no_phone_prompt(self):
+        from selrotiux import ai, full_access
+        with patch.object(ai,"request",side_effect=[('{"command":"echo 6"}',4),('{"answer":"Done"}',2)]), patch.object(full_access,"execute",return_value=(0,"6")) as execute:
+            self.ask("unrestricted",True)
+            self.assertIn("Done",self.poll()["frame"]["body"])
+            execute.assert_called_once()
+            self.assertIsNone(self.app.permission)
 
     def test_phone_task_denial(self):
         with patch("selrotiux.full_access.run") as run:
@@ -157,6 +184,8 @@ class BrowserWindow(unittest.TestCase):
             self.app.decide_ai(r["permission"],"phone")
             waiting = self.until_field("review")
             self.assertEqual(waiting["review"],"echo 6")
+            self.assertIsNone(waiting["command"])
+            self.assertRaises(ValueError,self.app.request,dict(ticket=self.app.ticket,op="command",job=waiting["jobId"],command="wrong"))
             state = self.app.phone_state()
             self.assertRaises(ValueError,self.app.phone_action,state["job"],"different")
             execute.assert_not_called()

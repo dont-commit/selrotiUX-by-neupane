@@ -93,7 +93,7 @@ async function view(initial=false) {
     attempts = 0;
     known = !!answer.device;
     el("identity").hidden = !known;
-    text("identity", known ? (answer.background ? "Background viewing" : "Trusted · " + answer.level) +
+    text("identity", known ? (answer.always ? "Always Connected · "+Math.ceil(answer.always/60)+" min left" : answer.background ? "Background viewing" : "Trusted · " + answer.level) +
       "  ·  " + answer.device + "  ·  Manage on your phone" : "");
     el("full-app").hidden = !known || answer.level !== "Full" || answer.background || !!answer.desktop;
     document.querySelector(".shell-link").hidden = answer.level !== "Full" || !!answer.desktop;

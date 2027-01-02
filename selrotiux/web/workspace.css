@@ -399,3 +399,4 @@ h1,.identity h1{font-weight:800;letter-spacing:-.035em}
 .target-list a.active,.page-review .secondary.active{background:var(--skybox);color:var(--charcoal)}
 .target-list a.active::after{content:"✓"}
 .page-review small{overflow-wrap:anywhere}
+.widget.connect{background:#b8e8f2}.widget.connect .reading strong{font-size:clamp(1.24rem,5vw,1.55rem)}

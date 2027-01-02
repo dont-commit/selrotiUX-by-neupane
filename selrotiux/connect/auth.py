@@ -4,14 +4,19 @@ from . import platform, trust
 
 
 class Pairing:
-    def __init__(self, clock=platform.uptime, registry=None, mode="pair"):
+    def __init__(self, clock=platform.uptime, registry=None, mode="pair", visit=None):
         self.registry, self.mode = registry, mode
+        if visit and (mode != "trusted" or not registry or not visit()):
+            raise ValueError("Invalid Always Connected session.")
+        self.visit = visit
         self.challenges = trust.Challenges(clock)
         self.key = self.host = self.proof = ""
         self.level = "Viewer"
         self.hold = None
         self.clock = clock
         self.deadline = clock() + (120 if mode == "pair" else 900)
+        if visit:
+            self.end = self.deadline = visit.until
         self.code = f"{secrets.randbelow(10**8):08}"
         self.state = "waiting"
         self.peer = self.match = self.ticket = self.sid = self.csrf = ""
@@ -50,6 +55,8 @@ class Pairing:
             level = self.registry.lookup(self.key, self.host)
             if self.mode == "background":
                 level = "Viewer"
+            if self.visit and (level != "Full" or self.key != self.visit.key or self.host != self.visit.host):
+                raise ValueError
             if level != self.level:
                 raise ValueError
         except ValueError:
@@ -61,7 +68,7 @@ class Pairing:
             self.end_desktop()
         if self.remote and self.clock() >= self.remote.deadline:
             self.end_terminal()
-        if self.clock() >= self.deadline:
+        if self.clock() >= self.deadline or (self.visit and not self.visit()):
             self.close()
         return self.state == "closed"
 
@@ -121,11 +128,16 @@ class Pairing:
         key = body.get("key")
         if self.expired() or not self.registry or self.mode == "pair":
             raise ValueError
+        if self.visit and (key != self.visit.key or host != self.visit.host):
+            raise ValueError
         if self.state != "waiting":
             if self.state != "viewer" or self.key != key or self.host != host:
                 raise ValueError
             self.check_grant()
         level = self.registry.lookup(key,host)
+        if self.visit and level != "Full":
+            self.close()
+            raise ValueError
         if "challenge" not in body:
             return self.challenges.issue(host,peer,key)
         self.challenges.consume(body["challenge"],host,peer,key,body.get("signature"))
@@ -151,12 +163,12 @@ class Pairing:
         now = self.clock()
         if not hasattr(self, "end"):
             self.end = now + 7200
-        self.deadline = min(self.end, now + 900)
+        self.deadline = self.end if self.visit else min(self.end, now + 900)
         return self.sid
 
     def valid(self, sid, touch=False):
         if self.expired() or self.state != "viewer" or not secrets.compare_digest(sid, self.sid):
             return False
-        if touch:
+        if touch and not self.visit:
             self.deadline = min(self.end, self.clock() + 900)
         return True

@@ -85,6 +85,22 @@ class Monitor:
 
     def sample(self, keys, force=False):
         values = {}
+        if "connect" in keys:
+            from .connect.background import running
+            view = getattr(self.projects.session,"connect",None)
+            srv = view.server if view else None
+            status = ("Off","Pair a browser",0)
+            if srv and not srv.done.is_set():
+                active = srv.pair.state=="viewer"
+                status = ("Connected" if active else "Waiting",
+                          "Always Connected" if srv.visit else "Private Wi-Fi",100)
+            else:
+                try:
+                    if running(Path.home()/".local/state/selrotiux-connect"):
+                        status = ("Sharing","Background viewing",100)
+                except OSError:
+                    status = ("Check","Open Local Connect",None)
+            values["connect"] = status
         if "terminals" in keys:
             active = [item.title for item in self.projects.terminals.items if not item.closed.is_set()]
             detail = ("Resume · "+active[0]) if len(active)==1 else (", ".join(active[:2]) if active else "Open a shell")

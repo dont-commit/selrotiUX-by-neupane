@@ -118,7 +118,7 @@ class Window:
             self.full_document(frame)
 
     def submit(self, task, success):
-        if getattr(self.session, "connect", None):
+        if getattr(self.session, "connect", None) and not self.session.connect.always:
             self.session.connect.stop()
         # Most navigation jobs finish before a loading page could be displayed.
         self.busy_due = time.monotonic() + .16
@@ -260,7 +260,7 @@ class Window:
             if str(data.get("aid",self.activity.aid))!=str(self.activity.aid):
                 continue
             if kind in ("pause","stop") and getattr(self.session, "connect", None):
-                self.session.connect.stop()
+                self.session.connect.suspend()
             if kind in ("pause","stop","resume"):
                 self.foreground = kind=="resume"
                 continue
@@ -456,8 +456,12 @@ class Window:
         s = self.session
         if kind == events.webviewConsoleMessage and self.display.event(data.get("msg")):
             return True
-        if kind in ("pause", "stop", events.destroy) and getattr(s, "connect", None):
-            s.connect.stop()
+        if (kind in ("pause", "stop", events.destroy) and getattr(s, "connect", None)
+                and str(data.get("aid",self.activity.aid)) == str(self.activity.aid)):
+            if kind == events.destroy:
+                s.connect.stop()
+            else:
+                s.connect.suspend()
         if kind == events.destroy:
             if str(data.get("aid", self.activity.aid)) != str(self.activity.aid):
                 return True

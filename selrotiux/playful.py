@@ -3,13 +3,19 @@ from html import escape
 from .organize import WIDGETS
 
 FOLDER = '<g transform="rotate(-8 72 55)"><path fill="#952f28" d="M10 24Q10 13 22 13H56L70 26H124Q136 26 136 39V97H10Z"/><rect x="27" y="12" width="87" height="70" rx="7" fill="#ffcd4e" transform="rotate(13 70 40)"/><rect x="32" y="23" width="92" height="65" rx="6" fill="#fff8df" transform="rotate(6 70 40)"/><path fill="#ff563a" d="M8 44H65L77 37H137L133 91Q132 102 121 102H21Q10 102 10 91Z"/><path d="M56 60V68M86 60V68M61 78Q71 87 81 78" stroke="#361e1c" fill="none" stroke-width="5" stroke-linecap="round"/></g>'
-GLYPHS = {"running":"folder","battery":"battery","ram":"chip","storage":"layers",
+GLYPHS = {"connect":"connect","running":"folder","battery":"battery","ram":"chip","storage":"layers",
           "cpu":"pulse","runtime":"static","activity":"clock","linux":"layers","terminals":"terminal","timers":"clock"}
 
 
 def chart(key, level=None, detail="", trace=()):
     fill = 0 if level is None else min(100, max(0, level))
-    if key=="terminals":
+    if key=="connect":
+        size = "144 90"
+        body = ('<g stroke="#183e51" stroke-width="4" stroke-linejoin="round"><rect x="23" y="9" width="109" height="66" rx="9" fill="#e9fbff"/>'
+                '<path d="M12 74h128l-8 8H20Z" fill="#64b8d2"/><rect x="6" y="26" width="35" height="60" rx="8" fill="#ffb17c" transform="rotate(-9 24 55)"/>'
+                '<path d="M61 38q22-20 44 0M69 47q14-13 28 0" fill="none" stroke-width="6" stroke-linecap="round"/>'
+                '<circle cx="83" cy="56" r="3"/><path d="M21 78l9-1" stroke-linecap="round"/></g>')
+    elif key=="terminals":
         size = "144 70"
         body = '<rect x="13" y="4" width="118" height="62" rx="15" fill="#213c3b"/><path d="M31 26l12 10-12 10m21 0h19" fill="none" stroke="#a2ffcd" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="21" r="5" fill="#ffc35e"/>'
     elif key=="linux":
@@ -147,6 +153,7 @@ def settings(prefs, choices):
 
 
 BADGES = {
+    "connect":("connect","sky"),
     "import": ("plus","peach"), "navigation-guide": ("compass","sky"),
     "distro": ("layers","sky"), "distro-review": ("shield","butter"),
     "ai-setup": ("layers","sky"), "ai-install": ("layers","sky"),

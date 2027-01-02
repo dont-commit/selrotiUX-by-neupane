@@ -21,7 +21,9 @@ Type **`selrotiux`** to launch. Choose **Strict** on first use and try the built
 
 ## Use your phone from a Windows browser
 
-**Settings → Local Connect** lets Edge or Chrome reach Termux over a private Wi-Fi network. Start with **Allow viewer** for battery, memory, storage and running project counts. Share one folder with reviewed edits, request a separate terminal or open the full workspace from a trusted browser.
+Open **Settings → Local Connect** in stable 0.35.0 to reach Termux from Edge or Chrome over private Wi-Fi. Start with **Allow viewer** for battery, memory, storage and running project counts. Share one folder with reviewed edits, request a separate terminal or open the full workspace from a trusted browser.
+
+**In the source build on main**, open the Local Connect widget in **My space** or go to **Settings → Workspace tools → Local Connect**. **Always Connected** gives one trusted browser with Full access up to eight hours of control while the phone is locked, including terminal and AI access. Stop sharing from the phone notification.
 
 Sharing is off by default. [Follow the setup and removal guide](docs/local-connect-trust.md) before adding a certificate to Windows. Verify the full fingerprint over USB. A terminal or full workspace can run commands and change files as Termux. Use a personal computer you trust and never forward the port to the internet.
 

@@ -1,6 +1,8 @@
 # Local Connect · trusted browsers
 
-Open **Settings → Local Connect** in selrotiUX on Android. Edge or Chrome on the same trusted private Wi-Fi can show the phone's battery, memory, free storage and number of running projects. Folder sharing is optional and starts read-only. Each proposed edit in shared-folder mode needs separate Android approval. A trusted profile with Full permission can also request [the full app](#open-the-full-app), which allows changes without per-file phone review. The optional Terminal opens a separate full-access shell with its own phone approval. Do not grant it to a browser that should only view or edit files. No desktop app is required.
+This guide covers the source build on main. For stable 0.35.0, use the [0.35.0 setup guide](https://github.com/dont-commit/selrotiUX-by-neupane/blob/v0.35.0/docs/local-connect-trust.md).
+
+Open the **Local Connect** widget in **My space**, or choose **Settings → Workspace tools → Local Connect** on Android. Edge or Chrome on the same trusted private Wi-Fi can show the phone's battery, memory, free storage and number of running projects. Folder sharing is optional and starts read-only. Each proposed edit in shared-folder mode needs separate Android approval. A trusted profile with Full permission can also request [the full app](#open-the-full-app), which allows changes without per-file phone review. The optional Terminal opens a separate full-access shell with its own phone approval. Do not grant it to a browser that should only view or edit files. No desktop app is required.
 
 ## First setup
 
@@ -32,7 +34,7 @@ Disconnecting clears the open full app and terminal tabs in that profile. A susp
 
 Your browser saves a non-exportable Ed25519 signing key using Web Crypto and IndexedDB. The phone remembers the public key and the address you used. Anyone able to use that browser profile could reconnect. There is no Windows Hello check. Clearing the site's data, changing profiles, switching from IP to hostname or resetting the phone identity requires pairing again. Revoke the old entry if the browser is lost. **Disconnect** and **Stop sharing** end a session but keep trusted browsers enrolled.
 
-Under **Trusted browsers & activity** match the 16-character browser ID to the one on your computer. Each new trusted browser starts as **Viewer**. Changes end sharing. Choose **Connect trusted browser** again after a change.
+Under **Trusted browsers** match the 16-character browser ID to the one on your computer. Each new trusted browser starts as **Viewer**. Changes end sharing. Choose **Connect trusted browser** again after a change.
 
 | Permission | Available in the foreground |
 | --- | --- |
@@ -41,6 +43,17 @@ Under **Trusted browsers & activity** match the 16-character browser ID to the o
 | Full | Workspace plus requests for a separate terminal or the full app. Each needs phone approval. |
 
 **Allow viewer** limits a one-time browser to statistics. For a folder choose **Allow folder sharing** instead. For a shell choose **Allow folder and terminal requests**. Neither choice opens a file or starts a command. You still choose the folder or approve each shell on the phone. One-time access cannot open the full app. Trust management stays on Android. **Revoke browser** removes a specific key. Up to ten profiles can be enrolled. Activity lists the latest 20 of up to 100 local events with time, identifier and action. It does not capture terminal input or file contents.
+
+### Always Connected
+
+Use this mode only on your own computer. **Anyone using that browser profile gets full Termux control even when your phone is locked.** This includes changing files, installing packages, running arbitrary commands, scheduling jobs and starting unrestricted AI tasks. Charges and data sharing can continue without another phone prompt.
+
+1. Install Termux:API and enable notifications. Pair a browser using **Trust this browser until revoked**. Stop sharing and open **Trusted browsers**. Check the ID and select **Change to Full**.
+2. Choose **Always Connected** for that profile. Check the ID and address again. Hold the button for five seconds. This approves one visit of up to eight hours. The browser cannot start or extend this visit.
+3. Open the displayed address in the selected profile. Choose **Open full app** or **Terminal**. You can lock the phone or switch Android apps. Keep selrotiUX running. Reopen the address to reconnect within the visit. The dashboard widget shows whether a browser is connected. Use Edit dashboard to move, resize or hide the widget.
+4. **End full app** ends the desktop window. The authorized profile can still reconnect. Use **Stop sharing** on Android or the notification to end the visit. Use **Revoke this browser** to remove trust as well. Disconnecting through the browser dashboard ends the visit.
+
+Always Connected has no 15-minute viewer idle limit. The full app still closes after 30 seconds without browser contact. Closing a browser or losing Wi-Fi can interrupt work. Save changes first. Changing networks, ending the Android app, certificate expiry, Android power management or version changes can end access early. It never starts automatically after reboot. A detached process can survive disconnection. The following foreground instructions describe regular sessions.
 
 ### Background viewing
 
@@ -62,7 +75,7 @@ Local Connect allows one outstanding request per session and existing regular fi
 
 **Only grant this to your own computer.** This session can use the Termux account, read secrets, edit files, install software, start background services and schedule tasks. The phone does not ask again for each operation. The limited workspace's per-save approval applies only in workspace mode. Choose Viewer or Workspace if that is all the computer needs.
 
-1. Pair with **Trust this browser until revoked**. Stop sharing, then choose **Trusted browsers & activity** on the phone. Match the browser ID and set its permission to **Full**.
+1. Pair with **Trust this browser until revoked**. Stop sharing, then choose **Trusted browsers** on the phone. Match the browser ID and set its permission to **Full**.
 2. Choose **Connect trusted browser**. Open the saved address in the same profile. End any shared folder or separate terminal session first.
 3. Choose **Open full app** on the dashboard, then **Request full access**. Compare the six digits on the two screens and check the requesting computer. Deny any unexpected request. For a match, hold **Allow full app** for five seconds within one minute.
 4. Keep Local Connect visible on Android. The browser opens My space in a separate session using the phone's files, projects and saved settings. It has its own navigation, shells and session-only AI credentials. It does not resume an already open Android shell.
@@ -72,7 +85,7 @@ Local Connect allows one outstanding request per session and existing regular fi
 
 - Use Projects to upload a ZIP of up to 128 MiB from the computer. Review the import before installing it. Canceling review can leave the uploaded ZIP in the phone's inbox.
 - Project previews show isolated snapshots. Use **Watch** to refresh every three seconds while visible, **Pause** to stop refreshes or **Phone width** to check the narrow layout. Project scripts do not run inside the connected browser page.
-- Trust management, app updates and approval of elevated AI tasks stay on Android. A browser with full access can propose a task. These interface restrictions do not isolate a Termux shell.
+- Pairing, trust management and launcher updates stay on Android. Full control includes browser AI approvals. These interface restrictions do not isolate a Termux shell.
 - For long operations, the progress panel shows recent activity after ten seconds when available. **Summon AI** lets you review the excerpt and ask about it. Check for sensitive information before sending it to your provider.
 
 ### Desktop tools
@@ -91,11 +104,11 @@ Choose **Tools** or press **Ctrl+K** on a main screen. Type a tool name and pres
 
 ### AI requests and shared progress
 
-Browser chat uses its own session key. Review the recipient and content before sending. Normal access does not grant an open shell. For a command task, choose **Chat → AI access**, describe the task, review its scope and select **Request approval on phone**. Nothing starts until Local Connect on Android accepts that specific request. Requests expire after 90 seconds.
+Browser chat uses its own session key. Review the recipient and content before sending. Normal access does not grant an open shell. For a command task, choose **Chat → AI access**. Describe the task, review it and choose **Run limited task** or **Run unrestricted task**. Full control includes browser AI access. For regular foreground sharing you can instead choose **Require AI approval on phone** before granting access. That option requires a separate phone hold within 90 seconds of each task request.
 
-- **Limited** requires a three-second phone hold, then a separate phone approval for each command. Up to eight commands can run, each with a five-minute limit.
-- **Unrestricted** requires a five-second phone hold. It skips command approvals, command timeouts and the monthly request cap. The provider can charge for repeated requests. Both levels can read or modify files and send recent output to the selected provider. Prefer Limited.
-- The phone shows progress for jobs started by the browser. Stop an AI task from either screen. For other operations, pause is available only at supported safe points. Ending browser control cancels the AI grant. An in-flight request or detached process may continue. The next AI task needs its own approval.
+- **Limited** requires a separate approval for each command. Under full control, select **Approve once** in the browser. Up to eight commands can run, each with a five-minute limit.
+- **Unrestricted** runs after you select the task in the browser under full control. It skips command approvals, command timeouts and the monthly request cap. The provider can charge for repeated requests. Both levels can read or modify files and send recent output to the selected provider. Prefer Limited.
+- The phone shows progress for jobs started by the browser. Stop an AI task from either screen. For other operations, pause is available only at supported safe points. Ending browser control cancels the AI grant. An in-flight request or detached process may continue. AI returns to Normal for the next task.
 
 ## Interactive terminal
 

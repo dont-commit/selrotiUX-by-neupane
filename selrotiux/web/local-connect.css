@@ -1,0 +1,28 @@
+.page-connect main{padding-top:12px;overflow-wrap:anywhere}
+.page-connect h2{font-size:1.1rem;letter-spacing:-.02em;margin:23px 0 10px}
+.page-connect .lc-hero,.page-connect .lc-live,.page-connect .lc-risk{border-radius:26px;padding:20px;margin:12px 0 18px;color:var(--ink);--ink:#143440;--soft:#325763;background:#b8e8f2}
+.page-connect .lc-hero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:8px}
+.page-connect .lc-hero small{font-size:.73rem;letter-spacing:.09em;font-weight:720}
+.page-connect .lc-hero strong{display:block;font-size:1.52rem;letter-spacing:-.04em;margin-top:7px;line-height:1.1}
+.page-connect .lc-hero p{margin:6px 0 0;font-size:.9rem}
+.page-connect .lc-list,.page-connect .lc-cert,.page-connect .lc-steps{background:var(--field);border-radius:23px;padding:2px 16px}
+.page-connect .lc-row{display:flex;gap:14px;text-align:left;border:0;padding:15px 0;color:var(--ink);line-height:1.24}
+.page-connect .lc-row+.lc-row{border-top:1px solid var(--line)}
+.page-connect .lc-row>span{flex:1;font-weight:610}
+.page-connect .lc-row .glyph:first-child{background:#c4defe;color:#154375;border-radius:15px;padding:10px;width:42px;height:42px}
+.page-connect .lc-row:nth-child(2) .glyph:first-child{background:#adebd6;color:#12463a}
+.page-connect .lc-row:nth-child(3) .glyph:first-child{background:#dbceff;color:#4c3485}
+.page-connect .lc-steps{counter-reset:step}
+.page-connect .lc-steps p{display:flex;align-items:center;gap:13px;color:var(--ink)}
+.page-connect .lc-steps p:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:31px;height:31px;flex:none;background:#ffda72;color:#493200;font-weight:670;border-radius:50%}
+.page-connect .lc-cert{padding:16px}
+.page-connect .lc-cert h2,.page-connect .lc-live p{margin:0 0 8px}
+.page-connect summary{padding:14px 0;color:var(--accent);font-weight:560;cursor:pointer}
+.page-connect code{display:block;font: .88rem/1.5 monospace;word-break:break-all}
+.page-connect .lc-live{background:#b6efd7;--ink:#123e34;--soft:#2b5147;--accent:#134c40;--on:white;--wash:#e4fff4}
+.page-connect .lc-live>strong{display:block;margin:5px 0 9px}
+.page-connect .lc-live h1{font-size:2.2rem;letter-spacing:.06em}
+.page-connect .lc-risk{background:#ffdc84;--ink:#422711;--soft:#523416}
+.page-connect .lc-risk strong{font-size:1.22rem}
+.page-connect .lc-risk p:last-child{margin-bottom:0}
+.page-connect [role=status]{border-left:4px solid var(--accent);padding-left:12px;color:var(--ink)}

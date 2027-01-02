@@ -23,8 +23,52 @@ class Connect:
         self.ai_screen = None
         self.resetting = False
         self.note = ""
+        self.pending_visit = None
+        self.origin = "settings"
+
+    @property
+    def always(self):
+        return bool(self.server and self.server.visit and not self.server.done.is_set())
+
+    def suspend(self):
+        self.pending_visit = None
+        self.hold_event(False)
+        if not self.always:
+            self.stop()
+
+    def review_visit(self, key, host):
+        from .connect.always import Visit
+        if self.server or background.running(self.root):
+            raise ValueError("Stop the current sharing session first.")
+        visit = Visit(self.root,key,host,self.p.lib.base.parent)
+        visit.check_level()
+        self.note = ""
+        self.pending_visit = visit
+
+    def enable_visit(self):
+        visit, self.pending_visit = self.pending_visit, None
+        if not visit or self.server or not self.p.window.foreground or not self.s.javascript:
+            raise ValueError("Review Always Connected again.")
+        network = platform.current()
+        self.info = identity.inspect(self.root)
+        from .connect.server import Server
+        valid = {self.info.name + ":8742"} if self.info.name else set()
+        if self.info.ip == network.ip:
+            valid.add(network.ip + ":8742")
+        if visit.host not in valid:
+            raise ValueError("The saved address changed. Pair again on this Wi-Fi.")
+        try:
+            visit.start(self.s.prefix)
+            self.server = Server(network,self.root,self.p.lib,self.info,"trusted",visit=visit)
+        except Exception:
+            visit.close()
+            raise
+        self.note = ""
+        self.manage = False
 
     def open(self):
+        self.origin = "dashboard" if self.s.page=="dashboard" else "settings"
+        self.pending_visit = None
         self.p.show("connect")
         self.manage = False
         self.resetting = False
@@ -74,6 +118,7 @@ class Connect:
         self.note = ""
 
     def stop(self):
+        self.pending_visit = None
         if self.server:
             self.server.stop()
             self.reload_preferences()
@@ -100,7 +145,7 @@ class Connect:
                     return True
             return False
         with server.lock:
-            if server.done.is_set() or platform.uptime() - server.pulse > 2:
+            if server.done.is_set() or (not server.visit and platform.uptime() - server.pulse > 2):
                 self.stop()
                 return True
             server.pulse = platform.uptime()
@@ -108,26 +153,28 @@ class Connect:
             if share:
                 share.expire()
             remote = server.pair.remote
-            if remote and self.s.page != "connect" and remote.phase == "live":
+            if remote and not server.visit and self.s.page != "connect" and remote.phase == "live":
                 server.pair.end_terminal()
                 remote = None
             desktop = server.pair.desktop
-            if desktop and self.s.page != "connect":
+            if desktop and not server.visit and self.s.page != "connect":
                 server.pair.end_desktop()
                 desktop = None
             state = (server.pair.state, desktop.phase if desktop else None, remote.phase if remote else None, share.key if share else None,
                      share.pending.key if share and share.pending else None, share.editing if share else False)
-            if desktop and desktop.phase=="live":
+            if desktop and desktop.phase=="live" and self.s.page=="connect":
                 progress = desktop.phone_state()
                 request = progress.get("request", {})
                 command = progress.get("command")
                 state += (request.get("id"), progress.get("job"), command[0] if command else None,
                           progress.get("pause"), None if command else progress.get("elapsed"))
+            if server.visit and self.s.page=="connect":
+                state += (int((server.visit.until-platform.uptime())/60),)
             if self.last != state:
                 if self.last and self.last[1] == "live" and not desktop:
                     self.reload_preferences()
                 self.last = state
-                return True
+                return self.s.page in ("connect","dashboard","settings") or not server.visit
         return False
 
     def guarded(self, action, *args):
@@ -158,6 +205,13 @@ class Connect:
         self.picker = None
 
     def hold_event(self, start):
+        if self.pending_visit:
+            window = self.p.window
+            if start and window.foreground and window.display.ready and self.s.javascript:
+                self.pending_visit.arm(self.s.prefix)
+            else:
+                self.pending_visit.hold = None
+            return
         srv = self.server
         if srv:
             with srv.lock:
@@ -172,6 +226,8 @@ class Connect:
                         remote.hold = None
 
     def approve_terminal(self):
+        if self.pending_visit and self.s.page=="connect":
+            return self.enable_visit()
         srv = self.server
         if srv and self.s.page == "connect" and self.s.javascript:
             with srv.lock:
@@ -183,7 +239,7 @@ class Connect:
                     from .connect.core import allows
                     if not allows(srv.pair,"desktop"):
                         raise ValueError("Full access is required.")
-                    self.guarded(srv.pair.desktop.approve, self.s.prefix, self.p.lib.base.parent)
+                    self.guarded(srv.pair.desktop.approve, self.s.prefix, self.p.lib.base.parent, srv.pair.desktop.allow_browser_ai)
                     self.log_approval(srv, "Full app approved")
                 elif srv.pair.desktop and self.ai_screen:
                     prefix,app,request,level = self.ai_screen
@@ -211,6 +267,8 @@ class Connect:
         if remote.phase == "ticket":
             return "<p>Waiting for the secure browser connection…</p>"
         if remote.phase == "live":
+            if self.always:
+                return "<h2>Terminal active</h2>" + b("stop-terminal","Stop terminal",partial(self.guarded,a.end_terminal),"secondary")
             return ("<h2>Terminal active</h2><p>Full Termux access for up to 15 minutes. "
                     "Leaving this screen closes the terminal. Detached processes may survive.</p>"
                     + b("stop-terminal","Stop terminal",partial(self.guarded,a.end_terminal),"primary"))
@@ -243,6 +301,8 @@ class Connect:
                       f'<span>Hold {seconds} seconds · Allow once</span></button>'
                       '<small id="grant-hint">Requires JavaScript on this phone.</small>')
         if not state:
+            if self.always:
+                return "<h2>Full control active</h2><p>Locking your phone keeps this workspace open. Stop sharing to end access.</p>"
             return ("<h2>Full app active</h2><p>Up to 30 minutes. Keep this screen open. "
                     "Leaving ends browser control. Saved changes and background processes may remain.</p>")
         html = (f'<h2>{escape(state["label"])}</h2><p>{escape(state["now"])}</p>'
@@ -264,10 +324,14 @@ class Connect:
             if app.phase == "live":
                 return (self.task_controls(app)
                         + b("end-app","End full app",partial(self.guarded,srv.pair.end_desktop),"secondary"))
+            choice = b("ai-control", "Require AI approval on phone" if app.allow_browser_ai else "Allow AI control in browser",
+                       partial(setattr,app,"allow_browser_ai",not app.allow_browser_ai),"secondary")
             return (f"<h2>Allow full app access?</h2><h1>{app.match}</h1>"
                     "<p>Check this number in the browser. For 30 minutes this computer can read secrets, "
                     "change files, run commands, install packages and schedule tasks. Changes can persist. "
                     "There is no separate phone review for each action.</p>"
+                    + ("<p>Full control includes unrestricted AI commands and provider charges without phone prompts.</p>"
+                       if app.allow_browser_ai else "<p>Elevated AI tasks need approval here.</p>") + choice
                     + b("cancel-access","Deny full app",partial(self.guarded,srv.pair.end_desktop),"secondary")
                     + '<button id="grant-access" data-seconds="5" type="button" hidden>'
                       '<span>Hold 5 seconds · Allow full app</span></button>'
@@ -376,6 +440,8 @@ class Connect:
                  "Changing access ends sharing.</p>")
         for i,(key,host,level) in enumerate(store.devices()):
             html += f"<section><strong>{trust.key_id(key)} · {escape(level)}</strong><p>{escape(host)}</p>"
+            if level=="Full" and not self.watching:
+                html += b(f"always-{i}", "Always Connected",partial(self.review_visit,key,host),"primary")
             for option in trust.LEVELS:
                 if option != level:
                     html += b(f"level-{i}-{option}", "Change to "+option,partial(self.change,key,option),"secondary")
@@ -391,6 +457,15 @@ class Connect:
         html = "<h1>Local Connect</h1>"
         if self.note:
             html += "<p role=status>" + escape(self.note) + "</p>"
+        if self.pending_visit:
+            grant = self.pending_visit
+            return (html + '<section class="lc-risk"><strong>Always Connected · 8 hours</strong>'
+                    + f'<p>{trust.key_id(grant.key)}<br>{escape(grant.host)}</p>'
+                    + '<p>Anyone using this browser profile can read and change files, run terminals, schedule jobs and use unrestricted AI without phone approval, even while locked. Data can leave your phone and provider charges can grow.</p></section>'
+                    + '<p>Use a private computer. Stop sharing from the notification. Leaving Wi-Fi or closing the app ends access.</p>'
+                    + b("cancel-access","Cancel",partial(setattr,self,"pending_visit",None),"secondary")
+                    + '<button id="grant-access" data-seconds="5" type="button" hidden><span>Hold 5 seconds · Enable full control</span></button>'
+                      '<small id="grant-hint">Enable JavaScript on your phone to continue.</small>')
         if self.server:
             srv = self.server
             with srv.lock:
@@ -401,10 +476,18 @@ class Connect:
                 if a.desktop:
                     mode = "Full app" if a.desktop.phase == "live" else "Full app request"
                 url = a.host or (f"{srv.alias}:8742" if srv.alias else srv.host)
-                html += f"<section><strong>https://{escape(url)}</strong><p>{mode} · Keep this app open</p>"
-                if a.state == "waiting" and srv.alias and srv.host in srv.hosts:
+                if srv.visit:
+                    url = srv.visit.host
+                    mins = max(0,int((srv.visit.until-platform.uptime()+59)//60))
+                    html += (f'<section class="lc-live"><small>Always Connected · {mins//60}h {mins%60}m left</small>'
+                             f'<strong>https://{escape(url)}</strong><p>Full control while locked · {trust.key_id(srv.visit.key)}</p>')
+                else:
+                    html += f'<section class="lc-live"><strong>https://{escape(url)}</strong><p>{mode} · Keep this app open</p>'
+                if not srv.visit and a.state == "waiting" and srv.alias and srv.host in srv.hosts:
                     html += f"<small>IP fallback · https://{srv.host}</small>"
-                if a.state == "waiting" and a.mode == "trusted":
+                if a.state=="waiting" and srv.visit:
+                    html += "<h2>Waiting for your browser</h2><p>Open the address above in the selected browser profile.</p>"
+                elif a.state == "waiting" and a.mode == "trusted":
                     html += "<h2>Waiting for a trusted browser</h2><p>Open your saved address within 15 minutes.</p>"
                 elif a.state == "waiting":
                     html += f"<p>Enter this code within two minutes</p><h1>{a.code[:4]} {a.code[4:]}</h1>"
@@ -426,19 +509,24 @@ class Connect:
                         html += b("connect-shell-once", "Allow folder and terminal requests", partial(a.approve, a.match, level="Full"), "secondary")
                         html += b("connect-deny", "Deny and stop", self.stop, "secondary")
                 elif a.state in ("approved", "viewer"):
-                    if a.key:
+                    if a.key and not srv.visit:
                         html += f"<strong>{trust.key_id(a.key)} · {a.level}</strong>"
-                    else:
+                    elif not a.key:
                         ceiling = {"Viewer":"Statistics only","Workspace":"Folder sharing","Full":"Folder and terminal requests"}
                         html += f"<strong>This visit · {ceiling[a.level]}</strong>"
                     if a.remote or a.desktop:
                         html += f"<h2>Computer · {a.peer}</h2>"
+                    elif srv.visit:
+                        html += "<h2>Browser connected</h2>"
                     else:
                         html += f"<h2>Viewer · {a.peer}</h2><p>Ends after 15 minutes idle or two hours.</p>"
                 html += "</section>"
+                if srv.visit:
+                    html += b("connect-stop","Stop sharing",self.stop,"primary")
                 if a.state == "viewer":
                     html += self.controls(srv)
-            html += b("connect-stop", "Stop sharing", self.stop, "primary")
+            if not srv.visit:
+                html += b("connect-stop", "Stop sharing", self.stop, "primary")
             if a.key and a.state == "viewer":
                 html += b("forget-current","Revoke this browser",partial(self.change,a.key),"secondary")
             return html
@@ -455,26 +543,47 @@ class Connect:
                     "<p>Trusted browsers only · statistics only · up to 8 hours</p>"
                     + b("bg-stop","Stop background sharing",self.end_standby,"primary")
                     + b("devices","Trusted browsers",partial(setattr,self,"manage",True),"secondary"))
-        html += "<p>Use trusted Wi-Fi. Foreground sharing stops when you leave the app.</p>"
+        from .launcher import icon
+        from .playful import chart
+        def row(key,title,detail,glyph,action):
+            label = (icon(glyph) + f"<span>{title}<small>{detail}</small></span>" + icon("next"))
+            return b(key,label,action,"option lc-row")
+        hero = ('<section class="lc-hero"><div><small>PRIVATE WI-FI</small>'
+                '<strong>Sharing off</strong><p>Open your workspace on a computer.</p></div>'
+                + chart("connect") + "</section>")
+        html += hero
         if self.info:
             registry = trust.Registry(self.root)
-            if registry.devices():
-                html += b("trusted-start","Connect trusted browser",partial(self.start,"trusted"),"primary")
-                html += b("devices","Trusted browsers &amp; activity",partial(setattr,self,"manage",True),"secondary")
-                html += ("<p>Background viewing shares statistics even while locked. Stops on Wi-Fi change.</p>"
-                         + b("standby","Allow background viewing · 8 hours",self.standby,"secondary"))
-            elif registry.history():
-                html += b("devices","Recent activity",partial(setattr,self,"manage",True),"secondary")
-            html += b("connect-start", "Pair a browser", self.start, "primary")
-            if self.info.name:
-                html += f"<p>https://{self.info.name}:8742</p>"
-            html += (f"<section><small>Certificate IP · {self.info.ip}</small><p>Valid until {self.info.expires} UTC</p>"
-                     f"<small>Public root · SHA-256</small><code style='overflow-wrap:anywhere'>{self.info.digest}</code></section>")
-            html += b("connect-export", "Save public certificate", self.export, "secondary")
+            devices = registry.devices()
+            full = [(key,host) for key,host,level in devices if level=="Full"]
+            html += '<h2>Connect a browser</h2><div class="lc-list">'
+            if devices:
+                html += row("trusted-start","Connect trusted browser","Keep this app on screen","connect",partial(self.start,"trusted"))
+            html += row("connect-start","Pair a browser","Verify an eight-digit code","plus",self.start)
+            if devices or registry.history():
+                html += row("devices","Trusted browsers",f"{len(devices)} saved · Permissions and activity","shield",partial(setattr,self,"manage",True))
+            html += "</div>"
+            if devices:
+                html += '<h2>While locked</h2><div class="lc-list">'
+                action = partial(self.review_visit,*full[0]) if len(full)==1 else partial(setattr,self,"manage",True)
+                hint = "Full control · 8 hours" if full else "Set a trusted browser to Full first"
+                html += row("always","Always Connected",hint,"terminal",action)
+                html += row("standby","Background viewing","Statistics only · 8 hours","pulse",self.standby) + "</div>"
+            else:
+                html += '<p>Pair and trust a browser, then select Full for Always Connected.</p>'
+            html += ('<section class="lc-cert"><h2>Public certificate</h2>'
+                     f'<strong>{escape(self.info.name or self.info.ip)}</strong>'
+                     f'<small>{self.info.ip} · Valid until {self.info.expires} UTC</small>'
+                     '<details><summary>Verify SHA-256 fingerprint</summary>'
+                     f'<code>{self.info.digest}</code></details>'
+                     + b("connect-export", "Save public certificate", self.export, "secondary") + '</section>')
         elif not self.root.exists():
-            html += b("connect-create", "Create certificate", self.prepare, "primary")
-        html += ("<p>Trust affects your whole Windows account. Verify the public certificate by USB. "
-                 "Never continue past a browser warning.</p>")
+            html += ('<h2>Set up Local Connect</h2><div class="lc-steps">'
+                     '<p>Create a certificate on your phone.</p>'
+                     '<p>Copy it by USB and verify its fingerprint on Windows before trusting it.</p>'
+                     '<p>Pair Edge or Chrome on the same Wi-Fi.</p></div>'
+                     + b("connect-create", "Create certificate", self.prepare, "primary"))
+        html += "<p>Trust applies to your whole Windows account. Never continue past a browser warning.</p>"
         if self.root.exists():
             html += b("connect-reset", "Reset trust", self.reset, "secondary")
         return html

@@ -136,7 +136,7 @@ class Tools(unittest.TestCase):
         other=Library(lib.base)
         before=other.organizer.dashboard()[0]
         self.assertFalse(next(w["enabled"] for w in before if w["kind"]=="ram"))
-        self.assertEqual(len(before),10)
+        self.assertEqual(len(before),11)
         other.organizer.edit("timers","wide")
         after=Library(lib.base).organizer.dashboard()[0]
         self.assertFalse(next(w["wide"] for w in after if w["kind"]=="timers"))

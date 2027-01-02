@@ -40,10 +40,10 @@ function resize() {
   $("size").textContent=cols+" × "+rows;
   send("R",new Uint8Array([cols>>8,cols&255,0,rows]));
 }
-function mount(session) {
+function mount(session,seconds) {
   $("status").textContent="";
   $("panel").hidden=$("tools").hidden=false;
-  const until=Date.now()+900000;
+  const until=Date.now()+(seconds||900)*1000;
   const clock=()=>{
     const s=Math.max(0,Math.ceil((until-Date.now())/1000));
     $("time").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+" left";
@@ -100,7 +100,7 @@ $("request").onclick=async()=>{
         grant=bytes.slice(1);
         $("end").textContent="Stop terminal";
         $("intro").hidden=true;
-        try { mount(session); } catch { finish("Terminal unavailable. Check your browser."); }
+        try { mount(session,data.seconds); } catch { finish("Terminal unavailable. Check your browser."); }
       } else if(bytes[0]===62 && term) {
         term.write(bytes.subarray(1),()=>{
           if(session!==current)return;
@@ -110,7 +110,7 @@ $("request").onclick=async()=>{
         });
       }
     };
-    ws.onclose=()=>{if(session===current)finish(grant?"Terminal ended. A new shell requires phone approval.":"Request ended. Check Local Connect on your phone.");};
+    ws.onclose=()=>{if(session===current)finish(grant?"Terminal ended. Review Local Connect before starting another shell.":"Request ended. Check Local Connect on your phone.");};
   } catch {
     if(session===current)finish("Pair this browser again from Local Connect.");
   }

@@ -4,10 +4,12 @@ import unicodedata
 
 WIDGETS = {
     "running": "Running projects", "battery": "Battery", "ram": "Memory",
-    "terminals":"Terminals", "linux":"Linux distros", "timers":"Schedules",
+    "connect":"Local Connect", "terminals":"Terminals", "linux":"Linux distros", "timers":"Schedules",
     "storage": "Free storage", "cpu": "Launcher CPU", "runtime": "Runtimes",
     "activity": "Recent activity",
 }
+# The stable launcher validates the exact set of widget rows on rollback.
+BASE_WIDGETS = tuple(k for k in WIDGETS if k != "connect")
 INTERVALS = (0, 15, 30, 60, 120)
 ICONS = {"auto": "By type", "summit": "Summit", "sun": "Sun", "leaf": "Leaf",
          "book": "Book", "compass": "Compass", "tea": "Tea", "moon": "Moon"}
@@ -23,7 +25,7 @@ def migrate(db):
     db.execute("CREATE TABLE folders(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, folded TEXT UNIQUE)")
     db.execute("CREATE TABLE widgets(kind TEXT PRIMARY KEY, enabled INTEGER, wide INTEGER, position INTEGER)")
     db.executemany("INSERT INTO widgets VALUES(?,1,?,?)",
-                   [(kind, int(kind in ('running', 'runtime', 'activity')), i) for i, kind in enumerate(WIDGETS)])
+                   [(kind, int(kind in ('running', 'runtime', 'activity')), i) for i, kind in enumerate(BASE_WIDGETS)])
     db.execute("CREATE TABLE refresh(seconds INTEGER)")
     db.execute("INSERT INTO refresh VALUES(30)")
     db.execute("CREATE TABLE activity(id INTEGER PRIMARY KEY, project TEXT, event TEXT, at TEXT)")
@@ -35,7 +37,7 @@ def migrate(db):
 
 def playful_layout(db):
     old = [(key, 1, int(key in ("running", "runtime", "activity")), i)
-           for i, key in enumerate(WIDGETS)]
+           for i, key in enumerate(BASE_WIDGETS)]
     current = db.execute("SELECT kind,enabled,wide,position FROM widgets ORDER BY position")
     if list(map(tuple, current)) == old:
         db.execute("UPDATE widgets SET wide=1 WHERE kind IN ('storage','cpu','timers')")
@@ -43,6 +45,8 @@ def playful_layout(db):
 
 def add_tools(db):
     """Extend existing layouts once, preserving the relative order of old widgets."""
+    db.execute("CREATE TABLE IF NOT EXISTS connect_widget (id INTEGER PRIMARY KEY, enabled INTEGER, wide INTEGER, position INTEGER)")
+    db.execute("INSERT OR IGNORE INTO connect_widget VALUES(1,1,1,3)")
     keys = [r[0] for r in db.execute("SELECT kind FROM widgets ORDER BY position")]
     missing = [k for k in ("terminals","linux","timers") if k not in keys]
     if missing:
@@ -136,9 +140,16 @@ class Organizer:
             ids = [r[0] for r in db.execute("SELECT id FROM projects WHERE archived=0 ORDER BY position,rowid")]
             db.executemany("UPDATE projects SET position=? WHERE id=?", enumerate(shift(ids, key, step)))
 
+    @staticmethod
+    def layout(db):
+        rows = [dict(r) for r in db.execute("SELECT * FROM widgets ORDER BY position")]
+        connect = dict(db.execute("SELECT 'connect' AS kind,enabled,wide,position FROM connect_widget WHERE id=1").fetchone())
+        rows.insert(connect["position"],connect)
+        return rows
+
     def dashboard(self):
         with self.library.db() as db:
-            widgets = [dict(r) for r in db.execute("SELECT * FROM widgets ORDER BY position")]
+            widgets = self.layout(db)
             seconds = db.execute("SELECT seconds FROM refresh").fetchone()[0]
             if seconds not in INTERVALS or {w["kind"] for w in widgets} != WIDGETS.keys():
                 raise ValueError("Invalid dashboard settings.")
@@ -155,11 +166,17 @@ class Organizer:
             raise ValueError("Unknown widget.")
         with self.transaction() as db:
             if action in ("wide", "enabled"):
-                db.execute(f"UPDATE widgets SET {action}=1-{action} WHERE kind=?", (key,))
+                if key == "connect":
+                    db.execute(f"UPDATE connect_widget SET {action}=1-{action} WHERE id=1")
+                else:
+                    db.execute(f"UPDATE widgets SET {action}=1-{action} WHERE kind=?", (key,))
             elif action in ("up", "down"):
-                keys = [r[0] for r in db.execute("SELECT kind FROM widgets WHERE enabled=1 ORDER BY position")]
+                rows = self.layout(db)
+                keys = [w["kind"] for w in rows if w["enabled"]]
                 shift(keys, key, -1 if action == "up" else 1)
-                keys += [r[0] for r in db.execute("SELECT kind FROM widgets WHERE enabled=0 ORDER BY position")]
+                keys += [w["kind"] for w in rows if not w["enabled"]]
+                db.execute("UPDATE connect_widget SET position=? WHERE id=1",(keys.index("connect"),))
+                keys.remove("connect")
                 db.executemany("UPDATE widgets SET position=? WHERE kind=?", enumerate(keys))
             else:
                 raise ValueError("Unknown widget operation.")

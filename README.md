@@ -42,6 +42,8 @@ Optional add-ons include [Termux:Widget](https://github.com/termux/termux-widget
 
 ## About this project
 
+Maintained by [@dont-commit](https://github.com/dont-commit). See [all contributors](https://github.com/dont-commit/selrotiUX-by-neupane/graphs/contributors).
+
 This project was built with AI, including the code, interface and documentation. You can use the core app without enabling AI features.
 
 The original project code is available under the [MIT License](LICENSE). Thanks to the Termux community, Tarek Sander for the Termux:GUI Python bindings, and the xterm.js contributors for the terminal emulator. See [credits and third-party licenses](THIRD_PARTY.md).

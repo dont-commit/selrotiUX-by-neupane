@@ -1,6 +1,6 @@
 # selrotiUX · architecture
 
-## Rendering and navigation · 0.35.0
+## Rendering and navigation · 0.36.0
 
 Projects reads a count and one page in the same SQLite snapshot for All, Favourites, Recent and folder views. Text search and Running still evaluate the full candidate list. Long presses route through the current frame to explicit confirmations.
 

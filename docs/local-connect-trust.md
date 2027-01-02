@@ -1,6 +1,6 @@
 # Local Connect · trusted browsers
 
-This guide covers the source build on main. For stable 0.35.0, use the [0.35.0 setup guide](https://github.com/dont-commit/selrotiUX-by-neupane/blob/v0.35.0/docs/local-connect-trust.md).
+If you still use 0.35.0, follow the [0.35.0 setup guide](https://github.com/dont-commit/selrotiUX-by-neupane/blob/v0.35.0/docs/local-connect-trust.md).
 
 Open the **Local Connect** widget in **My space**, or choose **Settings → Workspace tools → Local Connect** on Android. Edge or Chrome on the same trusted private Wi-Fi can show the phone's battery, memory, free storage and number of running projects. Folder sharing is optional and starts read-only. Each proposed edit in shared-folder mode needs separate Android approval. A trusted profile with Full permission can also request [the full app](#open-the-full-app), which allows changes without per-file phone review. The optional Terminal opens a separate full-access shell with its own phone approval. Do not grant it to a browser that should only view or edit files. No desktop app is required.
 

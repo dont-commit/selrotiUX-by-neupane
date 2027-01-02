@@ -1,6 +1,6 @@
 # Installation
 
-## Stable 0.35.0
+## Stable 0.36.0
 
 Local Connect is optional and starts off. [Setup, permissions and removal](docs/local-connect-trust.md) cover Windows trust and browser controls. The offline installer needs no network once the prerequisites are present.
 
@@ -24,8 +24,8 @@ Transfer the installer and its trusted checksum to the Termux home folder. Keep 
 
 ```sh
 cd ~
-sha256sum -c selrotiux-0.35.0-install.sh.sha256 &&
-  bash selrotiux-0.35.0-install.sh
+sha256sum -c selrotiux-0.36.0-install.sh.sha256 &&
+  bash selrotiux-0.36.0-install.sh
 ```
 
 Check the target before confirming. Then launch with `selrotiux`. Use `selrotiux --open files`, `--open home` (Projects), `--open terminal`, `--open commands` or `--open dashboard`. Add `--no-js` for Basic mode. Open a running launcher through Recents.

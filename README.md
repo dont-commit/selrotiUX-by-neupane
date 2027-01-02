@@ -2,7 +2,7 @@
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Stable 0.35.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.35.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Stable 0.36.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.36.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -11,7 +11,7 @@ Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:
 Run this command in Termux. For an update, close selrotiUX and stop its projects first.
 
 ```sh
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.35.0/install.sh | bash
+pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.36.0/install.sh | bash
 ```
 Press Y if asked to close selrotiUX.
 
@@ -21,9 +21,9 @@ Type **`selrotiux`** to launch. Choose **Strict** on first use and try the built
 
 ## Use your phone from a Windows browser
 
-Open **Settings → Local Connect** in stable 0.35.0 to reach Termux from Edge or Chrome over private Wi-Fi. Start with **Allow viewer** for battery, memory, storage and running project counts. Share one folder with reviewed edits, request a separate terminal or open the full workspace from a trusted browser.
+Open **Local Connect** in **My space** or **Settings → Workspace tools** to reach Termux from Edge or Chrome over private Wi-Fi. Start with **Allow viewer** for battery, memory, storage and running project counts. Share one folder with reviewed edits, request a separate terminal or open the full workspace from a trusted browser.
 
-**In the source build on main**, open the Local Connect widget in **My space** or go to **Settings → Workspace tools → Local Connect**. **Always Connected** gives one trusted browser with Full access up to eight hours of control while the phone is locked, including terminal and AI access. Stop sharing from the phone notification.
+**Always Connected** gives one trusted browser with Full access up to eight hours of control while the phone is locked, including terminal and AI access. Stop sharing from the phone notification.
 
 Sharing is off by default. [Follow the setup and removal guide](docs/local-connect-trust.md) before adding a certificate to Windows. Verify the full fingerprint over USB. A terminal or full workspace can run commands and change files as Termux. Use a personal computer you trust and never forward the port to the internet.
 

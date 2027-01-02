@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.36.0 · Always Connected
+
+- Find Local Connect in My space or under Settings → Workspace tools. Sharing stays off by default.
+- Keep one trusted Full browser connected for up to eight hours while Android is locked. Hold for five seconds on the phone to start. Use the notification to stop sharing. Network changes and Android power management can end access early.
+- Full control allows terminal commands, file changes and AI tasks without further phone prompts. Limited AI asks before each command in the browser. Unrestricted AI can run commands and incur costs without further approval or a monthly cap. Only use a private browser profile you trust.
+- Pairing and trust changes stay on the phone. Stop sharing before updating or rolling back.
+
 ## 0.35.0 · Local Connect
 
 - Pair Edge or Chrome with your phone over trusted private Wi-Fi. Sharing starts off. Choose statistics only, share one folder with reviewed edits, or approve a separate shell.

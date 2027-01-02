@@ -2,7 +2,7 @@
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Stable 0.34.1](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.34.1) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Stable 0.35.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.35.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -11,7 +11,7 @@ Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:
 Run this command in Termux. For an update, close selrotiUX and stop its projects first.
 
 ```sh
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.34.1/install.sh | bash
+pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.35.0/install.sh | bash
 ```
 Press Y if asked to close selrotiUX.
 
@@ -19,9 +19,15 @@ This runs the [setup script](install.sh) from GitHub. It installs missing Termux
 
 Type **`selrotiux`** to launch. Choose **Strict** on first use and try the built-in **Rang** palette editor. No account, API key or shared storage access is needed. Run `selrotiux --no-js` for Basic mode with fewer touch features.
 
+## Use your phone from a Windows browser
+
+**Settings → Local Connect** lets Edge or Chrome reach Termux over a private Wi-Fi network. Start with **Allow viewer** for battery, memory, storage and running project counts. Share one folder with reviewed edits, request a separate terminal or open the full workspace from a trusted browser.
+
+Sharing is off by default. [Follow the setup and removal guide](docs/local-connect-trust.md) before adding a certificate to Windows. Verify the full fingerprint over USB. A terminal or full workspace can run commands and change files as Termux. Use a personal computer you trust and never forward the port to the internet.
+
 ## Updates and recovery
 
-Already on the public alpha or the first 0.34.0 build? Close the app, stop running projects and run the quick-start command once. After that, open **Settings → System updates**. There is one stable release channel. Checks run after launch at most once a day after a successful check. You can turn them off. Installation requires a tap unless you turn on automatic installation.
+Stop any Local Connect background session before changing versions. Already on the public alpha or the first 0.34.0 build? Close the app, stop running projects and run the quick-start command once. After that, open **Settings → System updates**. There is one stable release channel. Checks run after launch at most once a day after a successful check. You can turn them off. Installation requires a tap unless you turn on automatic installation.
 
 To go back, choose **Version history → Restore**. If the app cannot open, run `selrotiux --rollback` in Termux or open **SelrotiUX Recovery** in Termux:Widget. [More recovery options](INSTALLATION.md#updates-and-repair).
 

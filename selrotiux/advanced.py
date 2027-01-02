@@ -47,6 +47,9 @@ class Tools:
             ("recovery", "Recovery", "Checkpoints and archived projects", None),
             ("updates", "System updates", "selrotiUX " + __version__, None),
             ("history", "Command history", "Review recent commands", None)):
+            if key=="updates" and getattr(self.p.session,"browser",False):
+                html += '<p class="muted">Manage selrotiUX updates on the phone.</p>'
+                continue
             if key in groups:
                 if html:
                     html += "</div></section>"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0 · Local Connect
+
+- Pair Edge or Chrome with your phone over trusted private Wi-Fi. Sharing starts off. Choose statistics only, share one folder with reviewed edits, or approve a separate shell.
+- Open the full workspace from a trusted browser with phone approval. Work with projects, packages, services, diagnostics, AI tools and schedules. Full access can change files and run commands as Termux.
+- Reduce idle dashboard, terminal and hidden tab activity. Background viewing is optional, time limited and restricted to statistics.
+- Keep one stable update channel. Stop sharing before updating or restoring. Read the Local Connect guide before trusting a certificate in Windows.
+
 ## 0.34.1 · Stable download fix
 
 - Verify the signed header separately from the update payload and report exact download progress.

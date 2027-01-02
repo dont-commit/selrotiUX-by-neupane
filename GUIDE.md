@@ -1,5 +1,7 @@
 # Using selrotiUX
 
+For phone and Windows browser access, see [Local Connect](docs/local-connect-trust.md). Start with statistics only. Stop sharing from Android when finished.
+
 Search Settings for a tool or preference. Choose Reduced under Motion to keep pressed states without the movement. The launcher also respects Android's reduced-motion preference when the WebView reports it.
 
 Quick tasks keep the current screen visible. After ten seconds, a running task shows a time-stamped terminal or task log under Earlier. Scroll back or tap Latest to follow new lines. With JavaScript enabled, **Summon AI** previews the last eight entries. Tap **Add context or paste an error** to include up to 1,000 characters. Leave the question blank to ask “Is this stuck?” The note stays attached to follow-ups in that task until cleared. **Update snippet** refreshes the excerpt. **Ask** sends the excerpt, note and question to your provider for advice. You can keep reading when the task finishes and tap **View result** when ready.

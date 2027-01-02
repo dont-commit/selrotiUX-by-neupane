@@ -12,6 +12,7 @@ class Access:
 
     def __init__(self, workspace, home=None, prefix=None, shared=None):
         self.home = (home or Path.home()).resolve()
+        self.connect_keys = self.home / ".local/state/selrotiux-connect"
         self.system = (prefix or Path(os.environ.get("PREFIX", "/data/data/com.termux/files/usr"))).resolve()
         self.workspace = workspace.absolute()
         self.shared = shared or Path("/storage/emulated/0")
@@ -20,6 +21,8 @@ class Access:
                           "Termux system": self.system}
 
     def root(self, path):
+        if path.is_relative_to(self.connect_keys):
+            raise PermissionError("Private Local Connect keys.")
         if ".." not in path.parts:
             for root in (self.system, self.home, self.shared, self.workspace):
                 if path.is_relative_to(root):
@@ -27,6 +30,8 @@ class Access:
         raise PermissionError("Outside Files locations.")
 
     def required(self, path):
+        if path.is_relative_to(self.connect_keys):
+            return 3
         root = self.root(path)
         if path.is_relative_to(self.workspace.parent) or any(p.casefold() == ".selroti-recycle" for p in path.parts):
             return 3
@@ -51,8 +56,8 @@ class Access:
         finally:
             os.close(fd)
 
-    def read(self, path, limit=262144):
-        with self.directory(path.parent) as parent:
+    def read(self, path, limit=262144, *, directory=None):
+        with (directory or self.directory)(path.parent) as parent:
             meta = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
             if not stat.S_ISREG(meta.st_mode) or meta.st_size > limit:
                 raise ValueError(f"Choose a regular file up to {limit // 1024} KiB.")
@@ -65,12 +70,12 @@ class Access:
                     raise ValueError("File is too large.")
                 return data, meta
 
-    def save(self, path, data, old):
+    def save(self, path, data, old, *, directory=None):
         if self.level < self.required(path) or self.required(path) > 2:
             raise PermissionError("Write access is locked.")
         if len(data) > 131072 or b"\0" in data:
             raise ValueError("Use text up to 128 KiB.")
-        with self.directory(path.parent) as parent:
+        with (directory or self.directory)(path.parent) as parent:
             if old is None:
                 with os.fdopen(os.open(path.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                                        0o600, dir_fd=parent), "wb") as out:

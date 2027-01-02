@@ -89,7 +89,7 @@ def scan(access, base, hidden, query="", category="", *, compact=False):
                         return found, "Partial results. Open a smaller folder to narrow the search."
                     name = entry.name
                     lower = name.casefold()
-                    if lower == file_ops.BIN:
+                    if lower == file_ops.BIN or (name == "selrotiux-connect" and folder / name == access.connect_keys):
                         continue
                     if not name.isprintable():
                         skipped += 1

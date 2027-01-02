@@ -260,6 +260,9 @@ class Projects:
     def page(self):
         page = self.session.page
         b = self.button
+        if page == "desktop-projects" and getattr(self.session, "browser", False):
+            from .connect.tools import project_list
+            return project_list(self)
         if page in ai_ui.PAGES:
             return self.ai.page(page)
         if page in distros.PAGES:
@@ -285,8 +288,9 @@ class Projects:
             html += '<div class="sources">'
             html += b("github", playful.art("branch") + '<strong>GitHub</strong><small>Public repository</small>'
                       + icon("out"), self.inspect, "source lilac")
-            if shutil.which("termux-storage-get"):
-                html += b("picker", playful.art("archive") + '<strong>ZIP file</strong><small>Choose from Android</small>'
+            browser = getattr(self.session,"browser",False)
+            if browser or shutil.which("termux-storage-get"):
+                html += b("picker", playful.art("archive") + '<strong>ZIP file</strong><small>Choose from ' + ("computer" if browser else "Android") + '</small>'
                           + icon("out"), self.pick, "source butter")
             html += '</div>' + b("link-folder",playful.art("folder")+'<span>Link an existing folder<small>Work in the original location</small></span>'+icon("next"),self.files.start_link,"link-source")
             html += '<div class="row inbox-title"><h2>ZIP inbox</h2>'
@@ -411,11 +415,11 @@ class Projects:
                 html += "</div>"
             if self.lib.url(key):
                 hint = "Auto-reload in browser" if plan.kind == "Static" else "Open interactive site"
-                html += b("live", icon("web") + "Live preview · " + hint,
+                html += b("live", icon("web") + ("Live preview · Watch snapshots" if getattr(self.session,"browser",False) else "Live preview · " + hint),
                           partial(self.preview, external=True, live=True), "secondary")
             html += '<div class="row controls">'
             if not data.get("service") or self.lib.url(key):
-                html += b("external", icon("out") + "Browser", partial(self.preview, True))
+                html += b("external", icon("out") + ("Open snapshot" if getattr(self.session,"browser",False) else "Browser"), partial(self.preview, True))
             if not live and not data.get("service"):
                 html += b("restart", icon("refresh") + "Restart", partial(self.run, key, True))
             html += b("stop", icon("stop",filled=True) + "Stop", lambda: self.job("Stopping…", partial(self.lib.stop, key, expected=services.ticket(data)),

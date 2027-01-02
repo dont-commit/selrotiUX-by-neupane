@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" class="light regular automatic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full app · selrotiUX</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/components.css">
+<link rel="stylesheet" href="/sheets.css">
+<link rel="stylesheet" href="/surfaces.css">
+<link rel="stylesheet" href="/motion.css">
+<style id="base-style"></style><style id="screen-style"></style>
+<link rel="stylesheet" href="/desktop.css">
+<script defer src="/sheets.js"></script>
+<script defer src="/navigation.js"></script>
+<script defer src="/gestures.js"></script>
+<script defer src="/studio.js"></script>
+<script defer src="/motion.js"></script>
+<script defer src="/shell.js"></script>
+<script defer src="/terminal.js"></script>
+<script defer src="/activity.js"></script>
+<script defer src="/desktop.js"></script>
+</head>
+<body>
+<div id="bridge">
+  <button id="bridge-back" hidden aria-label="Back">←</button>
+  <b><i></i>selrotiUX</b>
+  <button id="bridge-tools" hidden aria-controls="desk-tools" aria-expanded="false" aria-keyshortcuts="Control+k">Tools</button><span id="bridge-info">Local Connect</span>
+  <button id="bridge-stop" hidden>End full app</button>
+</div>
+<section id="consent">
+  <div class="bridge-art"><svg viewBox="0 0 224 168" fill="none" stroke="#30261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <rect x="28" y="19" width="178" height="117" rx="13" fill="#fffaf0"/><path d="M18 136h198l-7 11H25Z" fill="#ffdb71"/>
+  <rect x="39" y="30" width="90" height="46" rx="10" fill="#ffa98f" stroke="none"/><rect x="135" y="30" width="60" height="46" rx="10" fill="#d8c6ff" stroke="none"/>
+  <rect x="39" y="82" width="60" height="43" rx="10" fill="#b0f0d9" stroke="none"/><rect x="105" y="82" width="90" height="43" rx="10" fill="#c5e2fc" stroke="none"/>
+  <g transform="rotate(-9 48 100)"><rect x="12" y="54" width="58" height="104" rx="10" fill="#ffdb71"/><path d="M34 62h14m-10 87h6m-15-45 8 8 17-20"/></g></svg></div>
+  <div><h1 id="bridge-title">Open the full app</h1>
+  <p id="bridge-message">Control projects, files, terminals and tools on this phone. Only continue on your own computer.</p>
+  <strong id="bridge-number"></strong><button id="bridge-start" class="primary" hidden>Request full access</button>
+  <a href="/" class="secondary">Return to Local Connect</a></div>
+</section>
+<aside id="desk-tools" hidden aria-label="Desktop tools">
+  <input type="search" id="bridge-filter" placeholder="Find a tool" aria-label="Find a tool" autocomplete="off">
+  <nav id="bridge-links" aria-label="Open a tool"></nav>
+  <p id="bridge-empty" hidden>No matching tools</p>
+</aside>
+<main hidden></main>
+<dialog id="bridge-input"><form autocomplete="off"><h2></h2><div></div><footer><button type="button" class="secondary">Cancel</button><button class="primary">Continue</button></footer></form></dialog>
+<dialog id="bridge-preview"><footer><strong id="bridge-preview-label">Project snapshot</strong><button id="bridge-watch">Watch</button><button id="bridge-width">Phone width</button><button id="bridge-refresh">Refresh</button><button id="bridge-dismiss">Close</button></footer><iframe sandbox="" title="Project preview" referrerpolicy="no-referrer"></iframe></dialog>
+<dialog id="bridge-work"><h2></h2><progress></progress><p></p><small></small><pre hidden></pre><button id="bridge-pause" hidden></button><div id="bridge-feed"></div></dialog>
+<div id="bridge-toast" role="status" hidden></div>
+</body></html>

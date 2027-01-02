@@ -48,7 +48,10 @@ function mountActivity(pause,css) {
   }
   note.oninput = labelNote;
   get('#clear-context').onclick = () => {note.value=''; labelNote(); more.open=false;};
-  const route = action => {location.href = prefix+'work-'+action;};
+  const route = action => {
+    if (typeof pause.sendHelp === "function") pause.sendHelp(action);
+    else location.href = prefix+'work-'+action;
+  };
   let first = true, previous = [], nonce = '', waiting = false;
   function follow(){log.scrollTop = log.scrollHeight; latest.hidden = true;}
   latest.onclick = follow;

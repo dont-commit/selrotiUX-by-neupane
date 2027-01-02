@@ -1,0 +1,102 @@
+#bridge,#bridge-input,#bridge-preview,#bridge-work,#consent,#bridge-toast{box-sizing:border-box;font-family:system-ui,sans-serif}
+#bridge{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:56px;padding:0 max(15px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink)}
+#bridge b{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.6px}
+#bridge i{display:block;width:26px;height:26px;border:8px solid #ff967d;border-radius:50% 45% 52% 46%;transform:rotate(24deg)}
+#bridge-info{font-size:14px;color:var(--soft);flex:1}
+#bridge button,#bridge-preview button,#bridge-work>button{font:600 14px system-ui;border:0;border-radius:30px;background:var(--wash);color:var(--accent);padding:9px 18px;cursor:pointer;min-height:36px;width:auto}
+#bridge #bridge-back{font-size:22px;line-height:1;padding:6px 12px}
+#bridge #bridge-stop{margin-left:auto}
+#consent{width:min(940px,90vw);margin:12vh auto;display:grid;align-items:center;gap:6%;grid-template-columns:1fr 1fr}
+#consent h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em}
+.bridge-art{background:#b0f0d9;border-radius:44px;padding:12%}
+#bridge-number{display:block;font-size:36px;letter-spacing:.15em;margin:20px auto}
+#bridge-message{margin-bottom:18px}
+#consent button,#consent a,#bridge-input button{cursor:pointer;display:flex;justify-content:center;width:100%;border:0;padding:14px 20px;border-radius:40px;font:600 16px system-ui;margin-top:10px}
+#bridge-toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:26px;z-index:40}
+#bridge-input,#bridge-preview,#bridge-work{inset:0;margin:auto;border:none;border-radius:28px;padding:28px;width:min(510px,94vw);max-height:90dvh;overflow:auto;color:var(--ink);background:var(--paper)}
+#bridge-preview{width:min(1100px,94vw);height:86dvh}
+#bridge-preview iframe{width:100%;height:calc(100% - 64px);border:1px solid var(--line);background:white}
+#bridge-preview strong{flex:1}
+#bridge-preview footer,#bridge-input footer{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+#bridge-input :is(input,textarea,select){font:inherit;display:block;width:100%;margin:7px 0 14px;padding:11px 14px;color:var(--ink);background:var(--field,var(--paper));border:1px solid var(--line);border-radius:14px}
+#bridge-input textarea{min-height:150px;resize:vertical}
+#bridge-work progress{display:block;width:100%;margin:16px auto;accent-color:var(--accent)}
+#bridge-work pre{max-height:40vh;overflow:auto;white-space:pre-wrap}
+#bridge-work>button{margin-top:14px}
+#bridge-feed{--rail:var(--wash);--fill:var(--accent)}
+#bridge-feed #activity dialog{margin:auto;border-radius:24px}
+#bridge-feed #activity header{margin:0 0 4px}
+dialog::backdrop{background:#1b17156b}
+html body [hidden]{display:none!important}
+body main>header.app-bar{top:56px}
+body.page-console.interactive main{height:calc(100dvh - 56px);padding-top:0}
+body.page-console main>header.app-bar{position:static;min-height:44px;padding-block:0;flex-shrink:0}
+body.page-console main .tty-head{flex-shrink:0;margin:0 0 8px}
+body:has(main>.panel) main{min-height:calc(100dvh - 56px)}
+#underlay{top:56px}
+body.page-console #compose input{font-family:ui-monospace,monospace}
+main[aria-busy=true]{cursor:progress}
+#bridge-input[open],#bridge-work[open],#bridge-preview[open]{z-index:25}
+@media(max-height:520px){body.page-console main>header.app-bar{display:none}}
+body.page-studio main{max-height:calc(100dvh - 56px)}
+body main a,body main button{cursor:pointer}
+body main a:hover{filter:brightness(.96)}
+@media(min-width:880px){
+  body:not(.page-console) main{max-width:860px}
+  body:is(.page-dashboard,.page-home,.page-settings,.page-files,.page-studio) main{max-width:1120px}
+  body.page-dashboard .board{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;grid-auto-flow:dense}
+  .page-dashboard .board>.wide{grid-column:span 2}
+  .page-dashboard .board .widget.wide .module{min-height:160px}
+  .page-dashboard .board .widget.wide .module strong{font-size:clamp(1.6rem,3vw,2.3rem)}
+  .page-files .categories{grid-template-columns:repeat(3,1fr)}
+  .page-files .file-grid{grid-template-columns:repeat(5,1fr)}
+  .page-settings .setting-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+  body main .dock{gap:16px}
+  body main .dock .destination{flex-direction:row;gap:8px}
+  body main .dock .destination span{width:48px}
+  body main .dock .destination:hover{background:var(--wash);border-radius:30px}
+  body main .panel{max-width:620px}
+}
+@media(max-width:680px){
+  #bridge{gap:8px;padding:0 10px}
+  #bridge-info{display:none}
+  #consent{grid-template-columns:1fr;max-width:400px;margin:5vh auto}
+  .bridge-art{padding:5%;text-align:center}
+  .bridge-art svg{max-height:20vh}
+}
+
+#desk-tools{position:fixed;z-index:19;left:0;top:56px;bottom:0;width:min(270px,88vw);overflow:auto;overscroll-behavior:contain;background:var(--paper);border-right:1px solid var(--line);padding:0 14px 24px;scrollbar-width:thin}
+#bridge-filter{width:100%;padding:11px 16px;margin:14px 0 0;color:var(--ink);font:500 14px system-ui;background:var(--field,var(--wash));border:1px solid var(--line);border-radius:24px}
+#bridge-links h3{font:650 12px system-ui;color:var(--soft);letter-spacing:.055em;text-transform:uppercase;margin:20px 14px 6px}
+#bridge-links a{display:flex;align-items:center;justify-content:start;color:var(--ink);gap:12px;border-radius:16px;min-height:38px;padding:8px 13px;font:500 15px system-ui;cursor:pointer}
+#bridge-links a:hover,#bridge-links a:focus-visible{background:var(--wash)}
+#bridge-links a[aria-current]{background:#ffb098;color:#31201a;font-weight:650}
+#bridge-links section:nth-child(3) a[aria-current]{background:#d8c6ff}
+#bridge-links section:nth-child(4) a[aria-current]{background:#aff0d9}
+#bridge-links section:nth-child(5) a[aria-current]{background:#ffdc75}
+#bridge-links .glyph{height:19px;width:19px;flex:none}
+#bridge-preview[open]{display:flex;flex-direction:column}
+#bridge-preview footer{flex-wrap:wrap;gap:6px}
+#bridge-preview iframe{flex:1;min-height:0;margin:auto;display:block;border-radius:12px}
+#bridge-preview.compact iframe{width:min(390px,100%)}
+#bridge-preview button[aria-pressed=true]{background:#aff0d9;color:#13362a}
+#bridge-work pre{font-size:.9rem;overflow-wrap:anywhere}
+body.page-ai main .ai-compose{display:flex;align-items:flex-end;gap:8px;border-top:1px solid var(--line);padding:12px 0;z-index:3}
+body.page-ai .ai-compose textarea{flex:1;min-width:0;resize:vertical;max-height:30vh;padding:12px 16px;font:inherit;border:1px solid var(--line);color:var(--ink);background:var(--field,var(--paper));border-radius:20px}
+body.page-ai .ai-compose a.primary{width:auto;padding:12px 18px;margin:0}
+@media(min-width:1120px){
+  body:has(#desk-tools:not([hidden])){padding-left:270px}
+  body:has(#desk-tools:not([hidden])) #bridge{margin-left:-270px;padding:0 26px}
+  body:has(#desk-tools:not([hidden])) main>.dock,body:has(#desk-tools:not([hidden])) main>.dock-space{display:none}
+  #bridge-tools::after{content:"  Ctrl K";font-size:12px;margin-left:8px;opacity:.8}
+  body.page-ai main .ai-grid,body.page-ai-tasks main .ai-guide{margin-block:16px}
+  body.page-ai main .ai-answer{max-width:92%;line-height:1.6}
+  body.page-ai main .ai-you{max-width:76%;margin-left:auto}
+  body.page-ai-apps main .mini-block{max-width:720px}
+}
+@media(max-width:680px){
+  #bridge:has(#bridge-tools:not([hidden])) b{font-size:0;gap:0}
+  #bridge button,#bridge-preview button{padding-inline:12px}
+  #bridge-preview{padding:14px}
+  #bridge-preview strong{flex-basis:100%}
+}

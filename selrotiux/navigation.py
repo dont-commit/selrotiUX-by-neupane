@@ -29,7 +29,7 @@ def up(session):
         area = "Terminal"
     elif page in ("packages", "package", "changes"):
         area = "Software"
-    elif page in ("confirm", "navigation-guide", "recover", "shortcut", "transaction", "logfile") or p.tools.parents.get(page) == "settings":
+    elif page in ("connect", "confirm", "navigation-guide", "recover", "shortcut", "transaction", "logfile") or p.tools.parents.get(page) == "settings":
         area = "Settings"
     elif page in ("order", "folders"):
         area = DESTINATIONS.get(p.launcher.origin, DESTINATIONS["home"])[0]

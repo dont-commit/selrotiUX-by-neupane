@@ -29,7 +29,7 @@ function startSelroti(initial) {
   let active = initial, source = '', timer, lastOffset;
   const feedback = launcherMotion(main,()=>active);
   function report() {
-    if (!active.key) return;
+    if (!active.key || typeof window.desktopRoute === 'function') return;
     const offset = active.key + ':' + Math.max(0,Math.round(window.scrollY));
     if (offset !== lastOffset) console.log('selrotiux:offset:' + offset);
     lastOffset = offset;
@@ -155,4 +155,17 @@ function startSelroti(initial) {
     reveal();
   };
   mounted();
+  return () => {
+    clearTimeout(timer);
+    snapshots.clear();
+    styles.clear();
+    source = "";
+    initial = active = {};
+    document.removeEventListener("scrollend",report);
+    window.removeEventListener("scroll",delayedReport);
+    window.removeEventListener("pagehide",report);
+    document.removeEventListener("click",report,true);
+    delete window.selrotiPaint;
+    while (cleanup.length) cleanup.pop()();
+  };
 }

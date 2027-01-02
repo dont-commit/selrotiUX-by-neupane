@@ -1,6 +1,6 @@
 # selrotiUX · architecture
 
-## Rendering and navigation · 0.34.1
+## Rendering and navigation · 0.35.0
 
 Projects reads a count and one page in the same SQLite snapshot for All, Favourites, Recent and folder views. Text search and Running still evaluate the full candidate list. Long presses route through the current frame to explicit confirmations.
 
@@ -48,9 +48,9 @@ The launcher runs in Termux on Android and uses Termux:GUI with a local WebView.
 
 - Use the [official Python binding](https://github.com/tareksander/termux-gui-python-bindings/tree/a2a3203bbb7b0b293e38c22a035da53ebc7747b4) linked from [Termux:GUI](https://github.com/termux/termux-gui#language-bindings). Pin termuxgui 0.1.6. The binding starts the plugin with termux-am and checks the peer UID on its Unix sockets.
 - Follow the [activity lifecycle](https://github.com/termux/termux-gui/blob/0.1.6/Developing.md), [JSON protocol](https://github.com/termux/termux-gui/blob/0.1.6/Protocol.md), [tutorial](https://github.com/tareksander/termux-gui-python-bindings/blob/main/TUTORIAL.md) and [WebView example](https://github.com/tareksander/termux-gui-python-bindings/blob/main/tutorial/webview.py). One native activity owns one trusted WebView per connection. Use native Android Back and native controls alongside HTML.
-- Selected blocked navigation after an Android round trip. Python sends percent-encoded packaged HTML via setdata. A tap on an application link raises webviewNavigation. Python validates the entire URL against current actions, performs one operation and sends fresh state. Never open the URL. No polling or listener port. A full render can reset scroll position, so reserve this path for low-frequency transitions.
+- Selected blocked navigation after an Android round trip. Python sends percent-encoded packaged HTML via setdata. A tap on an application link raises webviewNavigation. Python validates the entire URL against current actions, performs one operation and sends fresh state. Never open the URL. The Android WebView bridge needs no network listener. A full render can reset scroll position, so reserve this path for low-frequency transitions.
 - Optional vanilla JS can enhance the local page. The plugin can ask for JS approval synchronously. The [binding](https://github.com/tareksander/termux-gui-python-bindings/blob/main/src/termuxgui/webview.py) discards the protocol boolean. Verify execution with an actual handshake. evaluatejs is one-way. Console events lack origin identity and must never authorize operations. Do not assume postMessage or a native JS interface exists.
-- Local HTTP adds authentication, cross-origin and Android cleartext concerns. Defer it unless large or frequent updates require it and a device test proves it works. Future control HTTP would require loopback only, fresh session credentials, origin/host and request validation. Project servers must be separate.
+- Optional [Local Connect](docs/local-connect-trust.md) binds a separate TLS 1.3 listener to the verified private Wi-Fi address. The controller checks the host, origin, peer, browser grant, session, request size and action permissions. Full app uses a dedicated worker, database connection and Android renderer. Preview snapshots never share its execution context.
 - The [0.1.6 JSON implementation](https://github.com/termux/termux-gui/blob/0.1.6/app/src/main/java/com/termux/gui/protocol/json/v0/Create.kt) emits WebView navigation with a URL alone. Keep untrusted projects out of the control connection, including frames. Future previews need independent connections or an external browser. See [Android bridge risks](https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges).
 
 ## Boundaries
@@ -67,7 +67,7 @@ The review flow uses [shallow Git clones](https://git-scm.com/docs/git-clone) or
 
 An independent Python process owns each launched process group. A file lock prevents duplicate owners and a short SQLite transaction serializes launches. State files record boot ID, PID, Linux start ticks and port. Stop checks the Linux user, process and session group identifiers and start identity before signalling. The owner drains combined output into two 512 KiB segments. Manage shows the most recent 12,000 bytes. A child that creates its own separate session can escape group termination. Android may kill any process. See [Termux restrictions](https://github.com/termux/termux-app#installation).
 
-Some plugin configurations refuse HTTP loopback with ERR_CLEARTEXT_NOT_PERMITTED. The preview therefore uses a second independent GUI connection and a read-only, script-free snapshot limited to ten requests and 512 KiB of input. HTML, common local images, simple styles and plain text are supported. The browser button launches termux-open-url for full interactivity. There is no cleartext policy override or management listener.
+Some plugin configurations refuse HTTP loopback with ERR_CLEARTEXT_NOT_PERMITTED. The preview therefore uses a second independent GUI connection and a read-only, script-free snapshot limited to ten requests and 512 KiB of input. HTML, common local images, simple styles and plain text are supported. The browser button launches termux-open-url for full interactivity. The preview does not override cleartext policy or start a management listener.
 
 Watch schedules one snapshot at a time on the worker pool. It compares the result before repainting and suspends periodic reads while the preview is in the background. Static Live web requests opt into a browser script via the selroti-live query. It compares ETags from HEAD requests for the page and local assets. The normal browser URL is unchanged.
 

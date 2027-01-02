@@ -1,6 +1,12 @@
 # Installation
 
-## Stable 0.34.1
+## Stable 0.35.0
+
+Local Connect is optional and starts off. [Setup, permissions and removal](docs/local-connect-trust.md) cover Windows trust and browser controls. The offline installer needs no network once the prerequisites are present.
+
+Before an upgrade or rollback, stop foreground and background sharing, stop running projects and save open work. From 0.34.1 use **Settings → System updates** or the quick-start installer. No profile conversion is required. Versions through 0.34.0 should use the installer to refresh the launcher. The installer preserves existing profile data and refuses to overwrite unrecognized launcher files.
+
+Restoring an earlier app version keeps your project files, preferences and browser trust data. It cannot reverse file edits or commands. To remove browser trust permanently, revoke profiles and reset trust **before** rolling back, then remove the matching certificate in Windows. If the app fails to open, run `selrotiux --recovery`.
 
 Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:GUI](https://github.com/termux/termux-gui#readme) from the same signing source. For launcher shortcuts add [Termux:Widget](https://github.com/termux/termux-widget) from that source. Keep Android System WebView available. The installer does not install APKs or change Android permissions.
 
@@ -18,8 +24,8 @@ Transfer the installer and its trusted checksum to the Termux home folder. Keep 
 
 ```sh
 cd ~
-sha256sum -c selrotiux-0.34.1-install.sh.sha256 &&
-  bash selrotiux-0.34.1-install.sh
+sha256sum -c selrotiux-0.35.0-install.sh.sha256 &&
+  bash selrotiux-0.35.0-install.sh
 ```
 
 Check the target before confirming. Then launch with `selrotiux`. Use `selrotiux --open files`, `--open home` (Projects), `--open terminal`, `--open commands` or `--open dashboard`. Add `--no-js` for Basic mode. Open a running launcher through Recents.

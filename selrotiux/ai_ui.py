@@ -206,6 +206,8 @@ class Assistant:
             ("normal","chat","Normal","Ask a question or review a read-only check."),
             ("limited","shield","Full access · Limited","Hold 3 seconds. Approve each command. Up to 8 commands, 5 minutes each."),
             ("unrestricted","terminal","Full access · Unrestricted","Hold 5 seconds. No command approvals, time limit or request cap.")):
+            if level!="normal" and getattr(self.p.session,"browser",False):
+                note = "On your phone · "+note
             fn = self.back if level=="normal" else partial(self.full_task,level)
             html += self.b("level-"+level,icon(glyph)+"<span>"+title+"<small>"+note+"</small></span>"+icon("next"),fn,"access-choice "+level)
         return html
@@ -239,6 +241,8 @@ class Assistant:
         html += ('<p><strong>'+terms+'</strong></p><p>'+self.connection()+' receives this task and recent command output. Secrets may be exposed.</p>'
                  '<small>Stop or leave the app to end access. Changes and detached processes may persist.</small>')
         html += self.b("cancel-access","Cancel",self.back,"secondary")
+        if getattr(self.p.session,"browser",False):
+            return html + self.b("ask-phone","Request approval on phone",self.ask_phone,"primary")
         html += (f'<button id="grant-access" data-seconds="{seconds}" type="button" hidden><span>Hold {seconds} seconds · {mode}</span></button>'
                  '<small id="grant-hint">Full access requires WebView JavaScript.</small>')
         return html
@@ -257,6 +261,21 @@ class Assistant:
                 or not seconds or hold[:4]!=(self.p.session.prefix,self.task,self.config,self.level)
                 or not seconds<=time.monotonic()-hold[4]<=seconds+3):
             raise ValueError("No access granted. Hold continuously until the task starts.")
+        self.start_task()
+
+    def ask_phone(self):
+        w = self.p.window
+        if not (getattr(self.p.session,"browser",False) and self.p.session.page=="ai-access"
+                and self.task and self.ready() and self.level in full_access.HOLDS):
+            raise ValueError("Review a task first.")
+        if not w.ask_ai(self.task,self.config,self.level):
+            self.back()
+            self.p.error = "Request declined, canceled or expired. No AI task started."
+            return
+        self.start_task()
+
+    def start_task(self):
+        w = self.p.window
         db = self.db.execute("PRAGMA database_list").fetchone()[2]
         question,self.task = self.task,""
         stop = Event()
@@ -268,7 +287,15 @@ class Assistant:
             self.p.show("ai")
         self.p.show("ai")
         task = partial(full_access.run,db,self.config,self.key,question,stop,level=self.level,approval=approval)
-        self.p.job(self.level.title()+" · "+self.config.title,task,done)
+        label = self.level.title()+" · "+self.config.title
+        if getattr(self.p.session,"browser",False):
+            self.p.message = label
+            try:
+                w.submit(task,done,cancel=stop,approval=approval)
+            finally:
+                self.level = "normal"
+            return
+        self.p.job(label,task,done)
         w.status.cancel = stop
         w.status.approval = approval
         w.work_hint = False

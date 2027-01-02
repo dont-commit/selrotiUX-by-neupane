@@ -42,4 +42,6 @@ Background scheduling extends Phase 16 in 0.19.0a1. Reboot and extended doze del
 
 0.20.0a1 adds PRoot-Distro management, terminal, Linux and schedule widgets, and contextual Files selection.
 
-The stable release adds signed updates, recovery and one release channel. The first public alpha included three levels of AI access and an installer with a pinned release checksum. Further testing should cover TalkBack, large system fonts, renderer recovery, package changes on disposable installations and overnight background use across Android vendors.
+The 0.35.0 release adds [Local Connect](docs/local-connect-trust.md) for Windows browsers, with separate phone grants for viewing, shared folders, terminals and the full workspace.
+
+The 0.34 series introduced signed updates, recovery and one release channel. The first public alpha included three levels of AI access and an installer with a pinned release checksum. Further testing should cover TalkBack, large system fonts, renderer recovery, package changes on disposable installations and overnight background use across Android vendors.

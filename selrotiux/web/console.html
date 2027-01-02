@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal · selrotiUX</title>
+<link rel="stylesheet" href="/connect.css">
+<link rel="stylesheet" href="/xterm.css">
+<link rel="stylesheet" href="/console.css">
+<script defer src="/xterm.js"></script>
+<script defer src="/console.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true"></span>selrotiUX</div><span>Local Connect</span></header>
+<main>
+<div class="top"><h1>Terminal</h1><button id="end" hidden>Stop terminal</button></div>
+<section id="intro"><div class="symbol" aria-hidden="true">›_</div>
+<div><h2>Open a new Termux shell</h2>
+<p>This gives this tab full access to your Termux account, including files and credentials. Only use a computer you trust.</p>
+<p>Keep Local Connect open on the phone. Each shell needs approval and lasts up to 15 minutes.</p>
+<button id="request" disabled>Request terminal</button></div></section>
+<div id="status" role="status"></div>
+<section id="panel" hidden>
+<div class="strip"><strong>›_ &nbsp; Bash</strong><span id="size"></span><span id="time"></span></div>
+<div id="screen"></div>
+</section>
+<footer hidden id="tools"><div><button id="interrupt">Ctrl + C</button><button id="clear">Clear view</button></div><span>Full Termux access · No automatic reconnect</span></footer>
+</main>
+</body></html>

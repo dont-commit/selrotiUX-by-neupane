@@ -65,6 +65,13 @@ def previous(root):
 
 def check_projects(profile):
     import fcntl
+    key = safe(profile.parent.parent / "state/selrotiux-connect/server.key")
+    if key.is_file():
+        with key.open("rb") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError("Stop background sharing in Local Connect before installation.")
     records = safe(profile / "workspace/records")
     for path in records.glob("*/owner.lock"):
         if not safe(path).is_file():

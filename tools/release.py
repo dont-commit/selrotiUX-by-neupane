@@ -27,6 +27,8 @@ def audit():
             continue
         text = path.read_text("utf8")
         for number,line in enumerate(text.splitlines(),1):
+            if name == "selrotiux/connect/platform.py":
+                line = line.replace("192.168." + "0.0/16", "")  # RFC 1918 network constant
             if re.search(r"(?i)\b(?:u0_a\d+|192\.168\.\d+\.\d+|[a-z]:[\\/]Users[\\/]|[\w.+-]+@(?:gmail|outlook|hotmail)\.com|(?:ghp_|github_pat_|nvapi-)[a-z0-9_-]{16,})",line):
                 issues.append(f"{name}:{number}")
     scan = json.loads(run(sys.executable,"-m","detect_secrets","scan","--no-verify","--all-files",*files))
@@ -42,6 +44,18 @@ def audit():
     if issues:
         raise SystemExit("Review before release · "+", ".join(issues))
     print("Checked",len(files),"tracked files")
+
+
+def check_payload():
+    import runpy
+    entries = runpy.run_path("tools/package.py")["FILES"]
+    tracked = set(run("git","ls-files","-z").strip("\0").split("\0"))
+    missing = {p for p in tracked if p.startswith("selrotiux/") or p.startswith("tests/test_connect")} - set(entries)
+    unknown = set(entries) - tracked
+    if missing or unknown or len(entries) != len(set(entries)):
+        raise SystemExit(f"Check release contents. Missing {sorted(missing)}, untracked {sorted(unknown)} or duplicates.")
+    if any(b"\r\n" in Path(name).read_bytes() for name in entries):
+        raise SystemExit("Normalize source line endings before signing.")
 
 
 def update_version(v):
@@ -71,6 +85,7 @@ def main():
     if opts.publish:
         subprocess.run(["git","fetch","origin","main"],check=True)
         subprocess.run(["git","merge-base","--is-ancestor","origin/main","HEAD"],check=True)
+    check_payload()
     update_version(v)
     audit()
     subprocess.run([sys.executable,"-m","unittest","discover","-s","tests"],check=True)
@@ -81,6 +96,9 @@ def main():
     files = [dist/("selrotiux-"+v+s) for s in ("-install.sh","-install.sh.sha256",".zip",".zip.sha256",".sux")]
     files.append(dist/"stable.json")
     hashes = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    if opts.publish and os.environ.get("SELROTI_TESTED_SHA256"):
+        if hashes[files[4].name] != os.environ["SELROTI_TESTED_SHA256"]:
+            raise SystemExit("The signed update differs from the device-tested build.")
     wrapper = Path("install.sh")
     updated,n = re.subn(rb"local expected=[a-f0-9]{64}",b"local expected="+hashes[files[0].name].encode(),wrapper.read_bytes())
     if n!=1:

@@ -143,6 +143,9 @@ def render(session, dark, *, encoded=False, frame=False):
     elif page == "files":
         header = projects.files.header()
         body = projects.files.page()
+    elif page == "connect":
+        header = navigation.up(session)
+        body = session.connect.page()
     elif page == "settings":
         header = ui.app_bar("Settings", projects.button("navigation-guide",
                             icon("help", "Navigation and gestures"), partial(projects.show, "navigation-guide"), "tool"))
@@ -151,6 +154,8 @@ def render(session, dark, *, encoded=False, frame=False):
                 '<p id="settings-empty" role="status" hidden>No matching settings. Try a shorter name.</p>')
         if getattr(session,"safe_mode",False):
             body += '<p role="status">Safe mode · JavaScript, background update checks and automatic installation are paused for this session.</p>'
+        if not getattr(session, "safe_mode", False) and not getattr(session,"browser",False):
+            body += projects.button("connect", "<span>Local Connect<small>View this phone in a Windows browser</small></span>" + icon("next"), session.local_connect, "option")
         body += playful.settings(prefs, choices)
         body += projects.tools.settings()
         if prefs.sample == "yes":
@@ -182,6 +187,13 @@ def render(session, dark, *, encoded=False, frame=False):
     if page in playful.BADGES:
         body = body.replace("<h1>", '<h1 class="page-title">' + playful.badge(page, icon) + "<span>", 1)
         body = body.replace("</h1>", "</span></h1>", 1)
+    connect = getattr(session, "connect", None)
+    if connect and connect.server and page != "connect":
+        space = connect.server.pair.workspace
+        status = "Review change" if space and space.pending else "Sharing"
+        if connect.server.pair.remote:
+            status = "Terminal request"
+        body = projects.button("connect-status", status + " · Local Connect", session.local_connect, "primary") + body
     if projects.error:
         body = '<p role="alert">' + escape(projects.error) + '</p>' + body
 
@@ -189,7 +201,7 @@ def render(session, dark, *, encoded=False, frame=False):
     title = {"home": "Projects", "dashboard": "My space", "rules": "Resources", "versions": "Updates and export",
              "manage": "Manage project", "busy": "Working", "drawer": "Menu"}.get(page, page.title())
     styles = tuple(name for name,enabled in (
-        ("updates.css",page=="updates"), ("files.css",page=="files"), ("ai.css",page=="ai" or page.startswith("ai-")),
+        ("updates.css",page=="updates"), ("files.css",page=="files"), ("ai.css",page in ("ai","connect") or page.startswith("ai-")),
         ("git.css",page.startswith("git")),
         ("automation.css",page in ("dashboard","commands","routine","files") or page.startswith("schedule")),
         ("doctor.css",page.startswith("doctor") or page=="diagnostics"),

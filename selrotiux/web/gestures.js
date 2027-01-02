@@ -1,4 +1,8 @@
 // Registered for the active view only. Dispose every listener and timer before the next paint.
+function selrotiRoute(url) {
+  if (typeof window.desktopRoute === "function") window.desktopRoute(url);
+  else location.href = url;
+}
 function mountGestures(cleanup, state, token) {
   function listen(node, event, callback, opt) {
     node.addEventListener(event, callback, opt);
@@ -15,7 +19,7 @@ function mountGestures(cleanup, state, token) {
       clear();
       if (!row || held || moved || !row.isConnected) return;
       held = true;
-      location.href = row.dataset.select;
+      selrotiRoute(row.dataset.select);
     }
     listen(list, 'touchstart', e => {
       clear();
@@ -77,8 +81,8 @@ function mountGestures(cleanup, state, token) {
         if (elapsed>=seconds*1000+100) {
           clearInterval(timer);
           sent = true;
-          label.textContent = 'Starting task…';
-          location.href = route;
+          label.textContent = 'Starting…';
+          selrotiRoute(route);
         } else {
           const next = 'Keep holding · '+Math.max(1,Math.ceil(seconds-elapsed/1000))+'s';
           if (label.textContent!==next) label.textContent = next;
@@ -193,7 +197,7 @@ function mountGestures(cleanup, state, token) {
     function schedule() {
       clearInterval(timer);
       if (!document.hidden) timer = setInterval(() => {
-        if (!document.hidden) location.href = watch.dataset.pulse;
+        if (!document.hidden) selrotiRoute(watch.dataset.pulse);
       }, 4000);
     }
     listen(document, 'visibilitychange', schedule);
@@ -210,7 +214,7 @@ function mountGestures(cleanup, state, token) {
       clearTimeout(timer);
       if (document.hidden || (!first && !delay)) return;
       timer = setTimeout(() => {
-        if (!document.hidden) location.href = board.dataset.pulse;
+        if (!document.hidden) selrotiRoute(board.dataset.pulse);
         schedule(false);
       }, first ? 180 : delay);
     }

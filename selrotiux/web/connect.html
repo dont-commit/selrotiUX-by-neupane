@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Connect · selrotiUX</title>
+<link rel="stylesheet" href="/connect.css">
+<link rel="stylesheet" href="/remote.css">
+<script defer src="/remote.js"></script>
+<script defer src="/trust.js"></script>
+<script defer src="/connect.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true"></span>selrotiUX</div><span>Local Connect</span></header>
+<main>
+<section id="pair">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 340 240" fill="none" stroke="#30261e" stroke-width="7" stroke-linecap="round">
+<rect x="83" y="37" width="222" height="147" rx="16" fill="#fffaf0"/>
+<rect x="98" y="52" width="192" height="117" rx="8" fill="#c5e2fc" stroke="none"/>
+<path d="M78 184h234q0 20-24 20H102q-24 0-24-20Z" fill="#ffdb71"/>
+<g transform="rotate(-10 83 140)"><rect x="40" y="70" width="85" height="150" rx="17" fill="#aff0d9"/><path d="M75 83h14M72 205h20M66 139v5m32-5v5m-24 17q8 8 16 0"/></g>
+<path d="M161 100q31-28 62 0m-50 14q19-17 38 0m-26 14q7-6 14 0"/><circle cx="192" cy="140" r="2"/>
+</svg></div>
+<div class="intro"><h1>Pair your phone</h1>
+<form id="form"><label for="code">Enter the eight digits shown in Settings → Local Connect on your phone.</label>
+<input id="code" required inputmode="numeric" autocomplete="off" pattern="[0-9]{8}" maxlength="8" placeholder="00000000">
+<label class="remember"><input type="checkbox" id="remember"><span>Trust this browser until revoked<small>Only on a private computer. Anyone using this profile can reconnect while sharing is on.</small></span></label>
+<button>Request access</button></form>
+<button type="button" id="resume" hidden>Reconnect trusted browser</button>
+<p id="message" role="status"></p></div>
+</section>
+<section id="viewer" hidden>
+<div class="top"><div><span class="live">Connected · Read only</span><h1>My space</h1></div><a id="full-app" href="/app" target="_blank" rel="noopener" hidden>Open full app ↗</a><a class="shell-link" href="/console" target="_blank" rel="noopener">›_ Terminal ↗</a><button id="leave">Disconnect</button></div>
+<p id="identity" hidden></p>
+<nav id="remoteTabs" hidden><button id="overview" aria-pressed="true">My space</button><button id="browse" aria-pressed="false">Files</button><span id="scope"></span></nav>
+<div class="grid" id="stats">
+<article class="projects"><h2>Workspace</h2><strong id="running"></strong><span>Running projects</span>
+<svg viewBox="0 0 188 148" aria-hidden="true"><path fill="#913224" d="M8 20Q8 10 18 10H69L80 24H170Q180 24 180 34V133H8Z"/><rect x="22" width="138" height="100" rx="9" fill="#ffcf51" transform="rotate(6 42 33)"/><rect x="29" y="22" width="137" height="90" rx="9" fill="#fffbea"/><path fill="#fd543b" d="M5 48H80L90 37H185L171 136H13Z"/><path stroke="#442421" stroke-linecap="round" stroke-width="7" fill="none" d="M69 76v8m47-8v8m-36 16q12 15 25 0"/></svg></article>
+<article class="battery"><h2>Battery</h2><strong id="battery"></strong><span>Charge remaining</span><div class="cell"><i></i></div></article>
+<article class="memory"><h2>Memory</h2><strong id="memory"></strong><span id="memDetail"></span><div class="blocks" aria-hidden="true"></div></article>
+<article class="storage"><h2>Storage</h2><strong id="storage"></strong><span id="diskDetail"></span><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" stroke="#edfff6"/><circle id="free" cx="50" cy="50" r="39" pathLength="100" stroke="#137655"/></svg></article>
+</div>
+<section id="workbench" hidden>
+<aside><div class="bar"><button id="up" aria-label="Parent folder">↑</button><b id="dir"></b><button id="rescan" aria-label="Reload folder">↻</button></div>
+<div id="tree"></div></aside>
+<section class="paper"><div class="bar"><b id="filename">Choose a file</b><button id="reloadDoc" hidden>Reopen</button></div>
+<div id="blank"><b>Open a text file</b><p>Choose a file on the left. Source code is displayed as plain text.</p></div>
+<div id="buffer" hidden><pre id="numbers" aria-hidden="true"></pre><textarea id="source" aria-label="Source code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea></div>
+<div class="bar"><small id="fileInfo"></small><button id="cancelSave" hidden>Cancel request</button><button id="save" hidden>Request save</button></div>
+</section></section>
+<p id="notice" role="status" hidden></p>
+<footer><span id="updated"></span><button id="refresh">Refresh</button></footer>
+</section>
+</main></body></html>

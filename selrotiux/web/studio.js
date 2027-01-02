@@ -49,13 +49,13 @@ function mountEditor(cleanup, state) {
     }
     destination=url;
     if (dirty()) el("leave").hidden = false;
-    else location.href = url;
+    else selrotiRoute(url);
   };
   document.querySelectorAll("a").forEach(link=>{
     link.onclick = e => {e.preventDefault(); window.closeEditor(link.href);};
   });
   el("stay").onclick = () => el("leave").hidden = true;
-  el("discard").onclick = () => location.href = destination;
+  el("discard").onclick = () => selrotiRoute(destination);
   el("jump").onclick = () => {
     const lines = input.value.split("\n");
     const n = Math.min(lines.length,Math.max(1,parseInt(el("line").value,10)||1));
@@ -107,7 +107,7 @@ function mountEditor(cleanup, state) {
     window.nextDraft = () => {
       if(!pending || index>=chunks.length)return;
       const i = index++;
-      location.href = pad.dataset.prefix+"draft-"+i+"-"+Number(index===chunks.length)+"-"+chunks[i];
+      selrotiRoute(pad.dataset.prefix+"draft-"+i+"-"+Number(index===chunks.length)+"-"+chunks[i]);
     };
     el("review").onclick = () => {
       if(pending)return;

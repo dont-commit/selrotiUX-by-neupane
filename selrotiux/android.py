@@ -118,6 +118,8 @@ class Window:
             self.full_document(frame)
 
     def submit(self, task, success):
+        if getattr(self.session, "connect", None):
+            self.session.connect.stop()
         # Most navigation jobs finish before a loading page could be displayed.
         self.busy_due = time.monotonic() + .16
         self.busy_shown = False
@@ -257,6 +259,8 @@ class Window:
             kind,data = event.type,event.value
             if str(data.get("aid",self.activity.aid))!=str(self.activity.aid):
                 continue
+            if kind in ("pause","stop") and getattr(self.session, "connect", None):
+                self.session.connect.stop()
             if kind in ("pause","stop","resume"):
                 self.foreground = kind=="resume"
                 continue
@@ -452,6 +456,8 @@ class Window:
         s = self.session
         if kind == events.webviewConsoleMessage and self.display.event(data.get("msg")):
             return True
+        if kind in ("pause", "stop", events.destroy) and getattr(s, "connect", None):
+            s.connect.stop()
         if kind == events.destroy:
             if str(data.get("aid", self.activity.aid)) != str(self.activity.aid):
                 return True
@@ -537,6 +543,13 @@ class Window:
                 return False
         elif kind == events.webviewNavigation:
             url = data.get("url")
+            if s.page=="connect" and url==s.prefix+"grant-task":
+                try:
+                    s.connect.approve_terminal()
+                except (OSError, ValueError) as exc:
+                    s.projects.error = problem(exc)
+                self.paint()
+                return True
             if s.page=="ai-access" and url==s.prefix+"grant-task":
                 try:
                     s.projects.ai.grant()
@@ -579,6 +592,11 @@ class Window:
                     return True
                 s.projects.error = problem(exc)
         elif kind == events.webviewConsoleMessage:
+            if s.page=="connect" and self.display.frame:
+                if data.get("msg")=="selrotiux:hold:"+self.display.frame.token:
+                    s.connect.hold_event(True)
+                elif data.get("msg")=="selrotiux:release:"+self.display.frame.token:
+                    s.connect.hold_event(False)
             if s.page=="ai-access" and self.display.frame:
                 if data.get("msg")=="selrotiux:hold:"+self.display.frame.token:
                     s.projects.ai.arm(self.display.frame.token)
@@ -630,7 +648,11 @@ def run(session, tg, connection):
             if window.previous_help and window.previous_help.poll():
                 window.previous_help = None
             deadline = window.display.deadline if window.foreground else None
-            if window.pending or window.previous_help or window.poll or deadline or (session.page=="console" and window.foreground):
+            connect = getattr(session, "connect", None)
+            active = connect and (connect.server or (connect.watching and session.page == "connect" and window.foreground))
+            if active and connect.tick() and not window.pending and window.foreground:
+                window.paint()
+            if active or window.pending or window.previous_help or window.poll or deadline or (session.page=="console" and window.foreground):
                 if deadline:
                     window.check_display()
                 if session.page=="console" and window.foreground:
@@ -662,7 +684,7 @@ def run(session, tg, connection):
                     elif window.display.deadline and not (window.pending or window.poll or window.previous_help):
                         wait_for_event(connection, window.display.deadline-time.monotonic(), .012)
                     else:
-                        interval = .035 if session.page=="console" else .08
+                        interval = .035 if session.page=="console" else (.25 if active and not (window.pending or window.poll or window.previous_help) else .08)
                         wait_for_event(connection, interval, interval)
                     continue
             else:
@@ -672,6 +694,8 @@ def run(session, tg, connection):
     finally:
         if window.pending and window.status.cancel:
             window.status.pause()
+        if getattr(session, "connect", None):
+            session.connect.stop()
         window.pool.shutdown(wait=True)
         window.help_pool.shutdown(wait=True)
         for helper in (window.previous_help,getattr(window,"help",None)):

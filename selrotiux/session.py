@@ -63,6 +63,12 @@ class Session:
         storage.save(self.db, self.prefs, new)
         self.prefs = new
 
+    def local_connect(self):
+        if not getattr(self, "connect", None):
+            from .connect_ui import Connect
+            self.connect = Connect(self)
+        self.connect.open()
+
     def back(self):
         if self.page in AI_PAGES:
             return self.projects.ai.back()
@@ -100,7 +106,7 @@ class Session:
             return
         self.page = {"setup": "welcome", "sample": "setup", "confirm": "settings",
                      "welcome": "exit", "home": "dashboard", "files": "dashboard",
-                     "settings": "dashboard", "navigation-guide": "settings"}.get(self.page, "home")
+                     "settings": "dashboard", "connect": "settings", "navigation-guide": "settings"}.get(self.page, "home")
 
     def destination(self, name):
         if name == self.page:

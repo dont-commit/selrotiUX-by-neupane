@@ -1,16 +1,20 @@
-(() => {
+function mountTerminal() {
   const screen = document.getElementById("screen"), live = document.getElementById("live");
   const terminal = new Terminal({
     fontSize:14, fontFamily:"monospace", lineHeight:1.12, scrollback:1800, cursorBlink:true, disableStdin:true,
+    linkHandler:{activate:()=>{},allowNonHttpProtocols:false},
     theme:{background:"#201e2c",foreground:"#fff5df",cursor:"#ffd977",selectionBackground:"#645286",
       green:"#90e5af",red:"#ffa389",yellow:"#ffda70",blue:"#90caff",magenta:"#d3b8ff",cyan:"#89dedb"}
   });
+  for(const code of [8,52]) terminal.parser.registerOscHandler(code,()=>true);
   const queue = [];
   let waiting=false, ended=false, ctrl=false, alt=false;
   function pump(){
     if (!waiting && queue.length) {
       waiting=true;
-      location.href=screen.dataset.channel+queue.shift();
+      const url=screen.dataset.channel+queue.shift();
+      if (typeof window.desktopRoute === "function") window.desktopRoute(url);
+      else location.href=url;
     }
   }
   window.ptyAck = failed => {
@@ -104,6 +108,17 @@
       queue.push(size);pump();
     }
   }
-  new ResizeObserver(fit).observe(screen);
-  requestAnimationFrame(fit);pump();
-})();
+  const observer = new ResizeObserver(fit);
+  observer.observe(screen);
+  const paint = requestAnimationFrame(fit);pump();
+  return () => {
+    cancelAnimationFrame(paint);
+    observer.disconnect();
+    queue.length=0;
+    input.value='';
+    terminal.dispose();
+    delete window.ptyAck;
+    delete window.ptyOutput;
+  };
+}
+if (document.getElementById("screen")) mountTerminal();

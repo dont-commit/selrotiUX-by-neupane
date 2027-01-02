@@ -88,6 +88,7 @@ class Display:
 
     def reset(self):
         self.frame = self.deadline = None
+        self.sent_styles = set()
         self.searching = self.overlay = self.ready = self.delta = self.sheets = False
 
     def event(self,msg):
@@ -133,7 +134,12 @@ class Display:
         data = frame.metadata(self.positions.get(frame.key,0))
         data["from"] = previous.token
         if previous.styles!=frame.styles:
-            data["css"] = "".join(asset(name) for name in frame.styles)
+            # Only static packaged styles, never page markup or action URLs.
+            if frame.styles:
+                data["styleKey"] = " ".join(frame.styles)
+            if not frame.styles or frame.styles not in self.sent_styles:
+                data["css"] = "".join(asset(name) for name in frame.styles)
+                self.sent_styles.add(frame.styles)
         data["body"] = frame.markup
         if self.delta and frame.key and previous.key==frame.key:
             data["body"] = splice(previous.markup.replace(previous.prefix,frame.prefix), frame.markup)

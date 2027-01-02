@@ -14,7 +14,11 @@ function mountNavigation(listen,cleanup,token) {
   let panel, anchor, hold;
 
   if (bar) {
-    const compact = () => bar.classList.toggle('compact', window.scrollY > 16);
+    let compacted = bar.classList.contains('compact');
+    const compact = () => {
+      const next = window.scrollY > 16;
+      if (next !== compacted) bar.classList.toggle('compact', compacted = next);
+    };
     listen(window,'scroll',compact,{passive:true});
     compact();
   }
@@ -129,8 +133,8 @@ function mountNavigation(listen,cleanup,token) {
   function cancel() {
     origin = null;
     distance = 0;
-    hint.hidden = true;
-    document.removeEventListener('touchmove',move);
+    if (!hint.hidden) hint.hidden = true;
+    if (pull) document.removeEventListener('touchmove',move);
   }
   cleanup.push(cancel);
   listen(document,'touchstart',e => {
@@ -147,7 +151,7 @@ function mountNavigation(listen,cleanup,token) {
     if (dy < 0 || Math.abs(dx)>Math.max(12,dy*.6) || window.scrollY>0) return cancel();
     if (e.cancelable) e.preventDefault();
     distance = dy;
-    hint.hidden = dy<12;
+    if (hint.hidden !== (dy<12)) hint.hidden = dy<12;
     const label = dy>=88 ? 'Release to refresh' : 'Pull to refresh';
     hint.classList.toggle('armed',dy>=88);
     if (hint.textContent!==label) hint.textContent = label;

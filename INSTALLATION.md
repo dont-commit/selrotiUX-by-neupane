@@ -1,6 +1,6 @@
 # Installation
 
-## Public alpha 0.33.0a1
+## Public alpha 0.33.0a2
 
 Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:GUI](https://github.com/termux/termux-gui#readme) from the same signing source. For launcher shortcuts add [Termux:Widget](https://github.com/termux/termux-widget) from that source. Keep Android System WebView available. The installer does not install APKs or change Android permissions.
 
@@ -18,8 +18,8 @@ Transfer the installer and its trusted checksum to the Termux home folder. Keep 
 
 ```sh
 cd ~
-sha256sum -c selrotiux-0.33.0a1-install.sh.sha256 &&
-  bash selrotiux-0.33.0a1-install.sh
+sha256sum -c selrotiux-0.33.0a2-install.sh.sha256 &&
+  bash selrotiux-0.33.0a2-install.sh
 ```
 
 Check the target before confirming. Then launch with `selrotiux`. Use `selrotiux --open files`, `--open home` (Projects), `--open terminal`, `--open commands` or `--open dashboard`. Add `--no-js` for Basic mode. Open a running launcher through Recents.

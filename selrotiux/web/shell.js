@@ -25,7 +25,7 @@ function restorePosition(state) {
 
 function startSelroti(initial) {
   const main = document.querySelector('main');
-  const snapshots = new Map(), cleanup = [];
+  const snapshots = new Map(), styles = new Map(), cleanup = [];
   let active = initial, source = '', timer, lastOffset;
   const feedback = launcherMotion(main,()=>active);
   function report() {
@@ -38,7 +38,8 @@ function startSelroti(initial) {
     clearTimeout(timer);
     timer = setTimeout(report,120);
   }
-  window.addEventListener('scroll',delayedReport,{passive:true});
+  if ('onscrollend' in document) document.addEventListener('scrollend',report,{passive:true});
+  else window.addEventListener('scroll',delayedReport,{passive:true});
   window.addEventListener('pagehide',report);
   document.addEventListener('click',report,true);
 
@@ -128,11 +129,16 @@ function startSelroti(initial) {
     sheetBackground(main,fresh,active.page,frame.page);
     const busy = frame.page === 'busy';
     main.classList.remove('expanded','finished');
-    document.getElementById('base-style').disabled = busy;
+    const base = document.getElementById('base-style');
+    if (base.disabled !== busy) base.disabled = busy;
+    if (frame.styleKey) {
+      if (frame.css !== undefined) styles.set(frame.styleKey,frame.css);
+      else frame.css = styles.get(frame.styleKey);
+    }
     if (frame.css !== undefined) document.getElementById('screen-style').textContent = frame.css;
     document.title = frame.title + ' · selrotiUX';
-    document.documentElement.className = frame.theme;
-    document.body.className = 'page-' + frame.page;
+    if (active.theme !== frame.theme) document.documentElement.className = frame.theme;
+    if (document.body.className !== 'page-' + frame.page) document.body.className = 'page-' + frame.page;
     document.body.dataset.focus = frame.focus;
     if (busy) fresh.setAttribute('role','status');
     if (same && frame.page !== 'studio') update(main,fresh);

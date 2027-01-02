@@ -110,6 +110,8 @@ class Library:
                 organize.playful_layout(db)
                 db.execute("PRAGMA user_version=5")
             organize.add_tools(db)
+            db.execute("CREATE INDEX IF NOT EXISTS project_order ON projects(archived,position)")
+            db.execute("CREATE INDEX IF NOT EXISTS project_recent ON projects(archived,opened DESC,position)")
             db.execute("CREATE TABLE IF NOT EXISTS linked_roots (project TEXT PRIMARY KEY,path TEXT,dev TEXT,ino TEXT)")
         self.organizer = organize.Organizer(self)
 
@@ -133,14 +135,33 @@ class Library:
             return [dict(row) for row in db.execute(
                 "SELECT * FROM projects WHERE archived=0 ORDER BY position, rowid")]
 
-    def launcher_page(self,offset,size):
+    def project_names(self, keys=None):
+        sql = "SELECT id,name FROM projects WHERE archived=0"
+        if keys is not None:
+            if not keys:
+                return {}
+            sql += " AND id IN (" + ",".join("?" for _ in keys) + ")"
+        with self.db() as db:
+            return dict(db.execute(sql + " ORDER BY position,rowid", keys or ()))
+
+    def launcher_page(self,offset,size,mode="all",collection=None):
         """Keep the count and visible slice in the same read snapshot."""
+        where = "archived=0"
+        params = ()
+        if collection is not None:
+            where += " AND collection=?"
+            params = (collection,)
+        if mode == "starred":
+            where += " AND favourite=1"
+        if mode == "recent":
+            where += " AND opened<>''"
+        order = "opened DESC,position,rowid" if mode == "recent" else "position,rowid"
         with self.db() as db:
             db.execute("BEGIN")
-            total = db.execute("SELECT count(*) FROM projects WHERE archived=0").fetchone()[0]
+            total = db.execute("SELECT count(*) FROM projects WHERE "+where,params).fetchone()[0]
             offset = min(offset,max(0,total-1)//size*size)
-            rows = db.execute("""SELECT id,name,plan,collection,icon,favourite,opened
-                FROM projects WHERE archived=0 ORDER BY position,rowid LIMIT ? OFFSET ?""",(size,offset))
+            rows = db.execute(f"""SELECT id,name,plan,collection,icon,favourite,opened
+                FROM projects WHERE {where} ORDER BY {order} LIMIT ? OFFSET ?""",(*params,size,offset))
             return total,offset,[dict(row) for row in rows]
 
     def get(self, key):

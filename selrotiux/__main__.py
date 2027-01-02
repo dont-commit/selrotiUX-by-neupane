@@ -5,8 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from . import android, storage, recovery
-from .session import Session
+from .gui_boot import startup
 from .shortcuts import TARGETS
 
 
@@ -34,6 +33,8 @@ def main():
     parser.add_argument("--open", choices=[k for k in TARGETS if k != "basic"], default="dashboard")
     args = parser.parse_args()
     try:
+        if args.list_backups or args.restore:
+            from . import recovery
         if args.list_backups:
             print("\n".join(recovery.snapshots(path)) or "No complete checkpoints.")
             return
@@ -42,18 +43,21 @@ def main():
             if input("Type RESTORE to continue > ") == "RESTORE":
                 print("Previous files retained in", recovery.restore(path, args.restore))
             return
-        with closing(storage.open_store(path)) as db:
-            session = Session(db)
-            session.javascript = not args.no_js
-            destination(session, args.open)
-            try:
-                recovery.backup(path, auto=True)
-            except (sqlite3.Error, ValueError, OSError) as exc:
-                session.projects.error = f"Checkpoint unavailable. {exc}"
-            try:
-                android.run(session)
-            finally:
-                session.projects.lib.close_projects()
+        with startup(not args.no_js) as (tg, connection):
+            from . import android, storage, recovery
+            from .session import Session
+            with closing(storage.open_store(path)) as db:
+                session = Session(db)
+                session.javascript = not args.no_js
+                destination(session, args.open)
+                try:
+                    recovery.backup(path, auto=True)
+                except (sqlite3.Error, ValueError, OSError) as exc:
+                    session.projects.error = f"Checkpoint unavailable. {exc}"
+                try:
+                    android.run(session, tg, connection)
+                finally:
+                    session.projects.lib.close_projects()
     except (sqlite3.Error, ValueError) as exc:
         sys.exit(f"Check the databases in {path}. Run with --list-backups then --restore CHECKPOINT. {exc}")
     except (OSError, RuntimeError, ImportError, EOFError) as exc:

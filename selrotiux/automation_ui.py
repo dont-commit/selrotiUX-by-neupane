@@ -241,12 +241,11 @@ class Automation:
         html = '<div class="quick-tools">'+b("commands",icon("terminal")+"Command library",partial(self.open,"dashboard"),"auto-link")
         html += b("ai",icon("chat")+"Selroti AI",self.p.ai.open,"auto-link ask-ai")+"</div>"
         try:
-            pins = self.store.projects()
-            commands = self.store.all()
+            pins, commands = self.store.dashboard()
         except (ValueError,sqlite3.Error,OSError):
             return "<small>Personal widgets unavailable. Check the routine database.</small>"
         if pins:
-            names = {item["id"]:item["name"] for item in lib.items()}
+            names = lib.project_names(pins)
             for key in pins:
                 if key not in names:
                     continue

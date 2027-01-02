@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.0a2 · Performance update
+
+- Start loading the interface while Termux:GUI connects. Retry a refused launch request promptly.
+- Reuse screen styles, reduce work during scrolling and wait for Android events during background jobs.
+- Read filtered projects one page at a time. Build paths for visible files and rescan older folders on Back when the history cache fills.
+- Add repeatable file and navigation benchmarks and regression tests for page restoration.
+
 ## 0.33.0a1 · First public alpha
 
 - Add one-command installation, public setup guidance, the MIT license and third-party notices.

@@ -18,7 +18,7 @@ class FileMenu:
         self.p.studio.tabs.clear()
         self.recent.clear()
         # Drop cached results so Back cannot reveal a disabled class.
-        folder = next((state for state in reversed(self.stack) if state[0] in ("folder","reload")), None)
+        folder = next((state for state in reversed(self.stack) if state[0] in ("folder","reload","rescan")), None)
         self.stack.clear()
         if folder:
             path, query, category = folder[1][:3]
@@ -48,26 +48,31 @@ class FileMenu:
             del self.selection[path]
         else:
             self.selection[path] = info
-        for index,(item,_) in enumerate(self.state[1][3]):
+        from .files import PAGE
+        _, data, offset = self.state
+        for index,(item,_) in enumerate(data[3][offset:offset+PAGE]):
             if item==path:
-                self.p.launcher.focus = "pick-"+str(index-self.state[2])
+                self.p.launcher.focus = "pick-"+str(index)
                 break
 
     def all_items(self,rows):
         return {path:info for path,info in rows if stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)}
 
+    def toggle_all(self,rows,full):
+        self.selection = {} if full else self.all_items(rows)
+
     def selection_bar(self,rows):
-        from .files import size
-        available = self.all_items(rows)
-        full = bool(available) and self.selection.keys()==available.keys()
+        from .files import size, FolderRows
+        count = rows.selectable if isinstance(rows,FolderRows) else len(self.all_items(rows))
+        full = count > 0 and len(self.selection)==count
         total = sum(info.st_size for info in self.selection.values() if stat.S_ISREG(info.st_mode))
         folders = sum(stat.S_ISDIR(info.st_mode) for info in self.selection.values())
         note = size(total) if len(self.selection)>folders else ""
         if folders:
             note += (" + " if note else "") + str(folders)+(" folder" if folders==1 else " folders")
         html = f'<div class="pick-summary"><h1>{len(self.selection)} selected</h1><small>{note or "Tap items to select"}</small></div>'
-        html += '<div class="row selection-tools">'+self.p.button("pick-all",("Deselect all" if full else f"All · {len(available)}"),
-                partial(setattr,self,"selection",{} if full else available),"check-all")
+        html += '<div class="row selection-tools">'+self.p.button("pick-all",("Deselect all" if full else f"All · {count}"),
+                partial(self.toggle_all,rows,full),"check-all")
         html += self.p.button("permissions",icon("shield")+("Write access" if self.access.level else "Read only"),
                               partial(self.go,"access"),"lock")+"</div>"
         return html+(self.selection_actions() if self.selection else "")

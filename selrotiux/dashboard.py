@@ -95,21 +95,25 @@ class Monitor:
         if "timers" in keys:
             try:
                 with self.projects.automation.store.db() as db:
-                    rows = db.execute("""SELECT due FROM schedules WHERE state='active' ORDER BY due""").fetchall()
+                    count, due = db.execute("SELECT count(*),min(coalesce(due,0)) FROM schedules WHERE state='active'").fetchone()
                 note = "Schedule a routine"
-                if rows:
-                    note = "Running now" if not rows[0][0] else "Next target · "+datetime.fromtimestamp(rows[0][0]).strftime("%d %b · %H:%M")
-                values["timers"] = (f"{len(rows)} active",note,None)
+                if count:
+                    note = "Running now" if not due else "Next target · "+datetime.fromtimestamp(due).strftime("%d %b · %H:%M")
+                values["timers"] = (f"{count} active",note,None)
             except (ValueError,sqlite3.Error,OSError):
                 values["timers"] = ("Unavailable","Check schedules",None)
         if "running" in keys:
-            items = self.library.items()
-            states = [(item["name"], self.library.display_status(item["id"])) for item in items]
-            names = [name for name, state in states if state.get("pid")]
+            items = self.library.project_names()
+            names = []
+            unavailable = 0
+            for key, name in items.items():
+                state = self.library.display_status(key)
+                if state.get("pid"):
+                    names.append(name)
+                unavailable += "error" in state
             detail = ", ".join(names[:3]) if names else "No active servers or scripts"
             if len(names) > 3:
                 detail += f" and {len(names)-3} more"
-            unavailable = sum("error" in state for _, state in states)
             if unavailable:
                 detail = (detail if names else "No confirmed servers") + f" · {unavailable} unknown"
             values["running"] = (f"{len(names)} of {len(items)}", detail, None)

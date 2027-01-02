@@ -30,8 +30,9 @@ def project(fd):
     return False
 
 
-def classify(name, directory, fd=None):
-    lower = name.casefold()
+def classify(name, directory, fd=None, *, lower=None, is_project=None):
+    if lower is None:
+        lower = name.casefold()
     if lower in META or lower.startswith("._"):
         return "system"
     if name == ".git" or name == ".eslintcache":
@@ -41,7 +42,7 @@ def classify(name, directory, fd=None):
             return "cache"
         if name in DEV or name.endswith(".egg-info"):
             return "dev"
-        if name in BUILD and fd is not None and project(fd):
+        if name in BUILD and (is_project if is_project is not None else fd is not None and project(fd)):
             return "dev"
     elif lower.endswith((".pyc", ".pyo")):
         return "cache"

@@ -1,8 +1,12 @@
 # selrotiUX · architecture
 
-## Rendering and navigation · 0.33.0a1
+## Rendering and navigation · 0.33.0a2
 
-The unfiltered Projects tab reads a count and one page of rows in the same SQLite snapshot. Runtime, status, folder and text filters retain the existing match logic. Long presses route through the current frame to explicit confirmations. Removal reuses archive and dissolve.
+Projects reads a count and one page in the same SQLite snapshot for All, Favourites, Recent and folder views. Text search and Running still evaluate the full candidate list. Long presses route through the current frame to explicit confirmations.
+
+The launcher prepares static assets while connecting to Termux:GUI. Each live WebView reuses bundled styles until its document resets. The Android event loop waits on the binding's event socket when available and falls back to polling on other bindings.
+
+Files shares parent paths across entries and builds full paths for visible rows and selected items. The folder history keeps up to 4,096 cached rows in addition to the active folder. Back rescans older folders and clamps the restored page if files have disappeared.
 
 Full access is isolated from normal chat. The launcher and Python check a continuous foreground hold against the current frame. A one-use task runs on the job worker with its own database connection for the shared request budget. The worker accepts a single JSON command or answer per turn. Stop, pause and destruction signal a cancellation event. Limited access uses a three-second hold and a one-use command approval on the busy page. Unrestricted access uses a five-second hold. Its request loop keeps the original task and a rolling context, records usage without enforcing the cap and has no shell timeout. No authorization survives this task. Model discovery uses bounded same-origin GET requests. Summon AI accepts an optional note with its existing single-use question token.
 

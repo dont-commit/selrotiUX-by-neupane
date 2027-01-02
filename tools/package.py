@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = runpy.run_path(str(ROOT / "selrotiux" / "__init__.py"))["__version__"]
 FILES = (
-    "LICENSE THIRD_PARTY.md GUIDE.md "
+    "LICENSE THIRD_PARTY.md GUIDE.md assets/support.svg "
     "selrotiux/full_access.py tests/test_refinement.py "
     "selrotiux/web/motion.css selrotiux/web/motion.js selrotiux/web/surfaces.css tests/test_finish.py "
     "selrotiux/work_help.py selrotiux/web/activity.js selrotiux/web/activity.css tests/test_activity.py "
@@ -43,7 +43,7 @@ FILES = (
     "tests/test_advanced.py selrotiux/advanced.py selrotiux/system_tools.py selrotiux/transfer.py selrotiux/recovery.py "
     "tests/test_workspace.py selrotiux/launcher.py selrotiux/dashboard.py selrotiux/organize.py selrotiux/web/workspace.css "
     "selrotiux/runner.py selrotiux/static_site.py selrotiux/projects.py selrotiux/preview.py "
-    "selrotiux/android.py selrotiux/metrics.py selrotiux/render.py selrotiux/session.py "
+    "selrotiux/android.py selrotiux/gui_boot.py selrotiux/metrics.py selrotiux/render.py selrotiux/session.py "
     "selrotiux/storage.py selrotiux/web/gestures.js selrotiux/web/hills.svg selrotiux/web/style.css"
 ).split()
 

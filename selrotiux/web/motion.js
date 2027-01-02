@@ -87,15 +87,16 @@ function launcherMotion(main,current) {
       // Only use small compositor transforms on visible content. Lists can have hundreds of rows.
       const offset = switchTab ? 'translateX('+Math.sign(tab-oldTab)*12+'px)' :
                      'translateY('+(tab>=0?'-5':'8')+'px)';
-      let count=0;
+      const visible=[];
       for (const el of main.children) {
         if (el.matches('header,.dock-space,.dock,.quick,.ai-compose,.pick-dock,[hidden],.pull-hint,.scrim')) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.top>innerHeight || count>=8) break;
+        if (rect.top>innerHeight || visible.length>=8) break;
         if (rect.bottom<=0 || rect.height>innerHeight*2 || !rect.height) continue;
-        animate(el,[{opacity:.72,transform:offset},{opacity:1,transform:'none'}],switchTab?165:145);
-        count++;
+        visible.push(el);
       }
+      for (const el of visible)
+        animate(el,[{opacity:.72,transform:offset},{opacity:1,transform:'none'}],switchTab?165:145);
     };
   }};
 }

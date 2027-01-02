@@ -26,6 +26,9 @@ GROUPS = {
 RUNNABLE = (".py", ".js", ".mjs", ".cjs", ".html", ".htm")
 LEVELS = ("Read only", "Normal writes", "Protected writes")
 PAGE = 32
+HISTORY_ROWS = 4096
+FILE_BADGES = {ext: (shape, colour) for shape, colour, extensions in GROUPS.values()
+               for ext in extensions}
 
 
 def size(n):
@@ -39,37 +42,74 @@ def badge(shape, colour):
     return f'<span class="badge {colour}">{icon(shape)}</span>'
 
 
-def scan(access, base, hidden, query="", category=""):
+class FolderRows:
+    """Keep the parent shared. Only build full paths for a visible page or selection."""
+    def __init__(self):
+        self.entries = []
+        self.selectable = 0
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [(parent / name, info) for parent, name, info in self.entries[index]]
+        parent, name, info = self.entries[index]
+        return parent / name, info
+
+    def append(self, parent, name, info):
+        self.entries.append((parent, name, info))
+        if stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode):
+            self.selectable += 1
+
+    def sort_by(self, mode):
+        order = (lambda r:r[1].casefold(),lambda r:-r[2].st_mtime,lambda r:-r[2].st_size)[mode]
+        self.entries.sort(key=lambda r:(not stat.S_ISDIR(r[2].st_mode),order(r)))
+
+
+def scan(access, base, hidden, query="", category="", *, compact=False):
     """Bound recursive work and never traverse symlinks, even in search."""
     allowed = ({"hidden"} if hidden else set()) if isinstance(hidden, bool) else hidden
     needle = query.casefold()
+    suffixes = GROUPS[category][2] if category else ()
+    recursive = bool(query or category)
     queue = deque([base])
-    found, visited, skipped = [], 0, 0
+    found = FolderRows() if compact else []
+    visited = skipped = 0
     while queue:
         folder = queue.popleft()
         try:
             with access.directory(folder) as fd, os.scandir(fd) as entries:
+                is_project = None
                 for entry in entries:
                     visited += 1
                     if visited%128==0:
                         step(f"Checked {visited:,} entries · {len(found):,} matches")
                     if visited > 20000 or len(found) >= 4000:
                         return found, "Partial results. Open a smaller folder to narrow the search."
-                    if entry.name.casefold() == file_ops.BIN:
+                    name = entry.name
+                    lower = name.casefold()
+                    if lower == file_ops.BIN:
                         continue
-                    if not entry.name.isprintable():
+                    if not name.isprintable():
                         skipped += 1
                         continue
                     try:
                         directory = entry.is_dir(follow_symlinks=False)
-                        kind = visibility.classify(entry.name, directory, fd)
+                        # Unmatched files need neither classification nor metadata.
+                        # Directories still need the visibility check before descent.
+                        match = (not needle or needle in lower) and (
+                            not category or not directory and lower.endswith(suffixes))
+                        if not directory and not match:
+                            continue
+                        if directory and name in visibility.BUILD and is_project is None:
+                            is_project = visibility.project(fd)
+                        kind = visibility.classify(name, directory, fd, lower=lower, is_project=is_project)
                         if kind and kind not in allowed:
                             continue
-                        if directory and (query or category):
-                            queue.append(folder / entry.name)
-                        if needle and needle not in entry.name.casefold():
-                            continue
-                        if category and (directory or not entry.name.lower().endswith(GROUPS[category][2])):
+                        if directory and recursive:
+                            queue.append(folder / name)
+                        if not match:
                             continue
                         info = entry.stat(follow_symlinks=False)
                     except OSError:
@@ -77,7 +117,10 @@ def scan(access, base, hidden, query="", category=""):
                         continue
                     if category and not stat.S_ISREG(info.st_mode):
                         continue
-                    found.append((folder / entry.name, info))
+                    if compact:
+                        found.append(folder, name, info)
+                    else:
+                        found.append((folder / name, info))
         except OSError:
             if folder == base:
                 raise
@@ -105,6 +148,17 @@ class Files(FileMenu):
     def go(self, view, data=None):
         self.stack.append(self.state)
         self.state = (view, data, 0)
+        if view == "folder":
+            self.sorted_rows = None
+            budget = HISTORY_ROWS
+            for i in range(len(self.stack)-1, -1, -1):
+                kind, previous, offset = self.stack[i]
+                if kind == "folder":
+                    count = len(previous[3])
+                    if count <= budget:
+                        budget -= count
+                    else:
+                        self.stack[i] = ("rescan", previous[:3], offset)
 
     def back(self):
         if self.state[0]=="folder" and self.selection is not None:
@@ -112,7 +166,13 @@ class Files(FileMenu):
             return True
         if self.stack:
             self.state = self.stack.pop()
-            if self.state[0] == "reload":
+            self.sorted_rows = None
+            if self.state[0] == "rescan":
+                _, params, offset = self.state
+                # Keep a valid retry target even if the directory disappeared.
+                self.state = ("folder", (*params, [], ""), offset)
+                self.browse(*params, replace=True)
+            elif self.state[0] == "reload":
                 path,query,category = self.state[1]
                 self.state = self.stack.pop()
                 self.browse(path,query,category)
@@ -220,7 +280,7 @@ class Files(FileMenu):
             else:
                 self.go("folder", (path, query, category, *result))
         self.p.job("Searching…" if query or category else "Opening folder…",
-                   partial(scan, self.access, path, self.visible, query, category), ready)
+                   partial(scan, self.access, path, self.visible, query, category, compact=True), ready)
 
     def search(self, path):
         answer = self.p.window.prompt("Search this folder and subfolders", [("query", "Name contains")])
@@ -274,14 +334,17 @@ class Files(FileMenu):
         if not rows:
             html += "<p>No matching entries.</p>"
         if self.sorted_rows is not rows or self.sorted_by!=self.sort:
-            order = (lambda r:r[0].name.casefold(),lambda r:-r[1].st_mtime,lambda r:-r[1].st_size)[self.sort]
-            rows.sort(key=lambda r:(not stat.S_ISDIR(r[1].st_mode),order(r)))
+            if isinstance(rows, FolderRows):
+                rows.sort_by(self.sort)
+            else:
+                order = (lambda r:r[0].name.casefold(),lambda r:-r[1].st_mtime,lambda r:-r[1].st_size)[self.sort]
+                rows.sort(key=lambda r:(not stat.S_ISDIR(r[1].st_mode),order(r)))
             self.sorted_rows,self.sorted_by = rows,self.sort
         html += '<div class="file-grid">' if self.grid else '<div class="file-list">'
         for i, (item, info) in enumerate(rows[offset:offset+PAGE]):
             directory = stat.S_ISDIR(info.st_mode)
             linked = stat.S_ISLNK(info.st_mode)
-            shape, colour = next(((s,c) for s,c,ext in GROUPS.values() if item.suffix.lower() in ext), ("book","sky"))
+            shape, colour = FILE_BADGES.get(item.suffix.lower(), ("book","sky"))
             symbol = ('<span class="folder-shape"></span>' if directory else
                       badge("out", "lilac") if linked else badge(shape, colour))
             date = datetime.fromtimestamp(info.st_mtime).strftime("%d %b %Y · %H:%M")

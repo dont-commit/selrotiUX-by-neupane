@@ -4,12 +4,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch, MagicMock
 from urllib.parse import unquote
 from selrotiux import android, progress, screens, storage
 from selrotiux.render import asset, render
 from selrotiux.session import Session
 from selrotiux.files import PAGE
+from selrotiux import gui_boot
 
 
 def patch_data(command):
@@ -22,6 +23,60 @@ def apply_edit(old, patch):
     a,b,new = patch
     raw = old.encode("utf-16-le")
     return (raw[:a*2]+new.encode("utf-16-le")+raw[len(raw)-b*2:]).decode("utf-16-le")
+
+
+class Startup(TestCase):
+    request = ["termux-am", "broadcast", "-n", "com.termux.gui/.GUIReceiver",
+               "--es", "mainSocket", "example", "--es", "eventSocket", "second"]
+
+    def binding(self, run):
+        module = SimpleNamespace(run=run)
+        return SimpleNamespace(connection=module,
+            Connection=lambda: module.run(self.request, stdout=-3, stderr=-3))
+
+    def test_success_does_not_repeat_broadcast(self):
+        run = Mock(return_value=SimpleNamespace(returncode=0))
+        tg = self.binding(run)
+        self.assertIs(gui_boot.connect(tg), run.return_value)
+        run.assert_called_once_with(self.request, stdout=-3, stderr=-3)
+        self.assertIs(tg.connection.run, run)
+
+    def test_refused_or_missing_helper_immediately_uses_same_receiver(self):
+        for failure in (SimpleNamespace(returncode=1), FileNotFoundError()):
+            success = SimpleNamespace(returncode=0)
+            run = Mock(side_effect=[failure, success])
+            tg = self.binding(run)
+            self.assertIs(gui_boot.connect(tg), success)
+            self.assertEqual(run.call_count, 2)
+            run.assert_called_with(["am", *self.request[1:]], stdout=-3, stderr=-3)
+            self.assertIs(tg.connection.run, run)
+
+    def test_errors_restore_binding_and_other_commands_are_untouched(self):
+        run = Mock(side_effect=[FileNotFoundError(), PermissionError()])
+        tg = self.binding(run)
+        with self.assertRaises(PermissionError):
+            gui_boot.connect(tg)
+        self.assertIs(tg.connection.run, run)
+        run = Mock(return_value=SimpleNamespace(returncode=1))
+        tg = self.binding(run)
+        tg.Connection = lambda: tg.connection.run(["termux-am", "help"])
+        gui_boot.connect(tg)
+        run.assert_called_once_with(["termux-am", "help"])
+
+    def test_startup_closes_connection_on_asset_failure(self):
+        conn = MagicMock()
+        tg = SimpleNamespace(Connection=lambda: conn)
+        with patch.dict("sys.modules", {"termuxgui": tg}), patch.object(
+                gui_boot, "_prepare", side_effect=OSError("missing file")):
+            with self.assertRaises(OSError), gui_boot.startup(True):
+                self.fail("failed startup must not open a window")
+        conn.__exit__.assert_called_once()
+
+    def test_basic_mode_skips_script_preload(self):
+        with patch("selrotiux.render.packaged") as load:
+            gui_boot._prepare(False)
+            self.assertTrue(load.called)
+            self.assertTrue(all(call.args[0].endswith(".css") for call in load.call_args_list))
 
 
 class Screens(TestCase):
@@ -48,6 +103,68 @@ class Screens(TestCase):
     def ack(self):
         self.w.handle(SimpleNamespace(type="webviewConsoleMessage",
             value={"msg":"selrotiux:mounted:"+self.w.display.frame.token}))
+
+    def test_styles_are_shared_only_inside_one_document(self):
+        display = screens.Display()
+        def paint(styles):
+            frame = screens.Frame("files","prefix","key","Files","light","",styles,"body")
+            cmd = display.deliver(frame, lambda name: "sample css")
+            display.event("selrotiux:mounted:"+frame.token)
+            return patch_data(cmd) if cmd else {}
+        for _ in range(2):
+            display.reset()
+            paint(())
+            first = paint(("files.css",))
+            self.assertEqual(first["css"],"sample css")
+            paint(())
+            again = paint(("files.css",))
+            self.assertEqual(first["styleKey"],again["styleKey"])
+            self.assertNotIn("css",again)
+            self.assertNotEqual(first["token"],again["token"])
+
+    def test_history_rescans_evicted_folders_at_the_saved_offset(self):
+        f = self.files
+        self.s.tab("files")
+        f.go("folder",(f.access.home,"test","",[None]*(PAGE+1),""))
+        f.state = (*f.state[:2],PAGE)
+        with patch("selrotiux.files.HISTORY_ROWS",PAGE):
+            f.go("folder",(f.access.home,"other","",[],""))
+        self.assertEqual(f.stack[-1],("rescan",(f.access.home,"test",""),PAGE))
+        self.s.projects.job = lambda msg,job,done:done(([None]*(PAGE+1),""))
+        self.assertTrue(f.back())
+        self.assertEqual(f.state[1][1],"test")
+        self.assertEqual(f.state[2],PAGE)
+
+    def test_folder_rows_sort_and_selection_across_pages(self):
+        from selrotiux.files import FolderRows
+        f = self.files
+        rows = FolderRows()
+        base = Path(__file__).parent
+        file_info = Path(__file__).stat()
+        for i in range(PAGE+1):
+            rows.append(base, str(i), file_info)
+        rows.append(base,"subfolder",base.stat())
+        rows.sort_by(0)
+        self.assertEqual(rows[0][0],base/"subfolder")
+        self.assertEqual(len(rows[PAGE:]),2)
+        f.go("folder",(base,"","",rows,""))
+        f.state = (*f.state[:2],PAGE)
+        f.begin(*rows[PAGE])
+        self.assertEqual(self.s.projects.launcher.focus,"pick-0")
+        f.toggle_all(rows,False)
+        self.assertEqual(len(f.selection),PAGE+2)
+        f.toggle_all(rows,True)
+        self.assertFalse(f.selection)
+
+    def test_filtered_pages_clamp_and_keep_order(self):
+        lib = self.s.projects.lib
+        with lib.db() as db:
+            db.executemany("INSERT INTO projects(id,name,plan,position,opened,favourite) VALUES(?,?,?,?,?,?)",
+                           [(str(i),str(i),"{}",i,"today" if i%2 else "",int(i<4)) for i in range(8)])
+        total,offset,rows = lib.launcher_page(40,3,"starred")
+        self.assertEqual((total,offset,rows[0]["id"]),(4,3,"3"))
+        total,offset,rows = lib.launcher_page(0,3,"recent")
+        self.assertEqual((total,[row["id"] for row in rows]),(4,["1","3","5"]))
 
     def test_unchanged_tabs_and_stale_navigation(self):
         w = self.window()

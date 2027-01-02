@@ -94,6 +94,7 @@ class Store:
     """Keep executable text separate from transferable preferences and project archives."""
     def __init__(self, root):
         self.path = root / "routines.sqlite3"
+        self._validated = {}
 
     @contextmanager
     def db(self):
@@ -120,11 +121,30 @@ class Store:
     def all(self):
         with self.db() as db:
             rows = db.execute("SELECT id,body,pinned FROM routines ORDER BY id DESC").fetchall()
+        return self._plans(rows)
+
+    def dashboard(self):
+        with self.db() as db:
+            pins = [row[0] for row in db.execute("SELECT project FROM widgets ORDER BY rowid")]
+            rows = db.execute("SELECT id,body,pinned FROM routines ORDER BY id DESC")
+            # Keep the corruption warning even for unpinned commands. Reuse
+            # immutable plans only while their exact stored text is unchanged.
+            validated = {}
+            plans = self._plans(rows, self._validated, validated)
+            self._validated = validated
+            return pins, {key: item for key, item in plans.items() if item[1]}
+
+    @staticmethod
+    def _plans(rows, previous=None, validated=None):
         result = {}
         for key, body, pin in rows:
             try:
-                plan = Plan(**json.loads(body))
-                plan.validate()
+                plan = previous.get(body) if previous else None
+                if plan is None:
+                    plan = Plan(**json.loads(body))
+                    plan.validate()
+                if validated is not None:
+                    validated[body] = plan
             except (ValueError,TypeError):
                 raise ValueError("Invalid saved command. Check the local routine database.") from None
             result[key] = (plan, bool(pin))

@@ -9,8 +9,10 @@ import zipfile
 import errno
 import base64
 import secrets
+from select import select
 
 from .render import asset, document, render
+from .gui_boot import connect
 from .preview import snapshot
 from . import services, progress, screens, work_help
 
@@ -353,7 +355,7 @@ class Window:
 
     def preview(self, url):
         tg = self.tg
-        with tg.Connection() as conn:
+        with connect(tg) as conn:
             activity = tg.Activity(conn)
             base, ink, accent, tint = self.colours
             activity.settheme(0xFF211D1C, accent, base, ink, accent)
@@ -600,52 +602,70 @@ class Window:
         return True
 
 
-def run(session):
-    import termuxgui as tg
-
-    with tg.Connection() as connection:
-        window = Window(tg, connection, session)
-        events = connection.events()
+def wait_for_event(connection, timeout, fallback):
+    """Wake on Android input instead of polling through quiet periods."""
+    # Termux:GUI 0.1.6 exposes the same socket its checkevent() selects on.
+    # Never read from it directly; other bindings retain the old polling path.
+    channel = getattr(connection, "_event", None)
+    if channel is not None:
         try:
-            while True:
-                if window.previous_help and window.previous_help.poll():
-                    window.previous_help = None
-                if window.pending or window.previous_help or window.poll or window.display.deadline or (session.page=="console" and window.foreground):
+            select([channel], [], [], max(0, timeout))
+            return
+        except (TypeError, ValueError, OSError):
+            pass
+    time.sleep(fallback)
+
+
+def run(session, tg, connection):
+    window = Window(tg, connection, session)
+    events = connection.events()
+    try:
+        while True:
+            if window.previous_help and window.previous_help.poll():
+                window.previous_help = None
+            deadline = window.display.deadline if window.foreground else None
+            if window.pending or window.previous_help or window.poll or deadline or (session.page=="console" and window.foreground):
+                if deadline:
                     window.check_display()
-                    if session.page=="console" and window.foreground:
-                        session.projects.terminals.update(window.view)
-                    if window.poll and window.poll[1].done():
-                        window.deliver()
+                if session.page=="console" and window.foreground:
+                    session.projects.terminals.update(window.view)
+                if window.poll and window.poll[1].done():
+                    window.deliver()
+                    continue
+                if window.pending and window.pending[0].done():
+                    if not window.help.opened:
+                        window.complete()
                         continue
-                    if window.pending and window.pending[0].done():
-                        if not window.help.opened:
-                            window.complete()
-                            continue
-                        if window.status.finished is None:
-                            window.status.finish()
-                            window.next_progress = 0
-                    if window.pending and not window.busy_shown and time.monotonic() >= window.busy_due:
-                        window.paint()
-                    elif window.pending and window.busy_shown:
-                        window.progress_tick()
-                    event = connection.checkevent()
-                    if event is None:
-                        if window.pending and not window.pending[0].done():
-                            # Wake on completion instead of sleeping through a finished job.
-                            wait([window.pending[0]], timeout=.04)
-                        else:
-                            time.sleep(.012 if window.display.deadline else .035 if session.page=="console" else .08)
-                        continue
-                else:
-                    event = next(events)
-                if not window.handle(event):
-                    break
-        finally:
-            if window.pending and window.status.cancel:
-                window.status.pause()
-            window.pool.shutdown(wait=True)
-            window.help_pool.shutdown(wait=True)
-            for helper in (window.previous_help,getattr(window,"help",None)):
-                if helper:
-                    helper.poll()
-            session.projects.terminals.shutdown()
+                    if window.status.finished is None:
+                        window.status.finish()
+                        window.next_progress = 0
+                if window.pending and window.foreground and not window.busy_shown and time.monotonic() >= window.busy_due:
+                    window.paint()
+                elif window.pending and window.busy_shown:
+                    window.progress_tick()
+                event = connection.checkevent()
+                if event is None:
+                    if not window.foreground:
+                        wait_for_event(connection, .5, .25)
+                    elif window.pending and not window.pending[0].done():
+                        # Wake on completion instead of sleeping through a finished job.
+                        wait([window.pending[0]], timeout=.04)
+                    elif window.display.deadline and not (window.pending or window.poll or window.previous_help):
+                        wait_for_event(connection, window.display.deadline-time.monotonic(), .012)
+                    else:
+                        interval = .035 if session.page=="console" else .08
+                        wait_for_event(connection, interval, interval)
+                    continue
+            else:
+                event = next(events)
+            if not window.handle(event):
+                break
+    finally:
+        if window.pending and window.status.cancel:
+            window.status.pause()
+        window.pool.shutdown(wait=True)
+        window.help_pool.shutdown(wait=True)
+        for helper in (window.previous_help,getattr(window,"help",None)):
+            if helper:
+                helper.poll()
+        session.projects.terminals.shutdown()

@@ -49,6 +49,8 @@ For a public release, rebuild the archive and installer, update the version and 
 
 ## Performance and regression checks
 
+Run `.venv/bin/python tools/benchmark.py --extended` in Termux to measure the bytes sent across four tabs, scan and sort 3,200 disposable files, and measure retained Python allocations after six folder visits. This measures the folder data held by Python. It excludes the Android WebView and other processes.
+
 Run `python tools/benchmark.py` on the host or `.venv/bin/python tools/benchmark.py` on the phone. The benchmark creates two disposable libraries. It times the Python side of Home through URL encoding and reports the median of 11 renders after two warm-ups. Compare on the same device. WebView paint, permission prompts, SSH and cold start are outside the measurement.
 
 The Phase 5 regression suite is in tests/test_polish.py. Keep fresh per-document navigation tokens, native fallbacks and the previous preference format in the test matrix. Inspect both orientations and restore the original rotation setting after testing.

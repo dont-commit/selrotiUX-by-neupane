@@ -3,6 +3,7 @@ from datetime import datetime
 from functools import lru_cache, partial
 from html import escape
 import json
+import time
 
 from .dashboard import Monitor
 from . import playful
@@ -244,22 +245,27 @@ class Launcher:
         b = self.p.button
         layout = self.s.prefs.layout
         other = "list" if layout == "grid" else "grid"
-        folders = {r["id"]: r["name"] for r in self.org.folders()}
+        with self.p.lib.db() as db:
+            folders = dict(db.execute("SELECT id,name FROM folders ORDER BY folded"))
         if self.collection not in folders:
             self.collection = None
-        paged = self.filter=="all" and not self.query and not self.collection
+        paged = self.filter != "running" and not self.query
         if paged:
-            total,self.offset,items = self.p.lib.launcher_page(self.offset,PAGE_SIZE)
+            total,self.offset,items = self.p.lib.launcher_page(self.offset,PAGE_SIZE,self.filter,self.collection)
         else:
             items = self.p.lib.items()
         title = escape(folders.get(self.collection, "Projects"))
         tools = ""
-        if items:
+        has_projects = bool(items)
+        if paged and not items and (self.filter != "all" or self.collection):
+            with self.p.lib.db() as db:
+                has_projects = bool(db.execute("SELECT 1 FROM projects WHERE archived=0 LIMIT 1").fetchone())
+        if has_projects:
             tools += b("order", icon("sort", "Reorder projects"), partial(self.nav, "order"), "tool")
         tools += self.p.link(other, icon(other, other.title() + " view"), "tool")
         header = self.app_bar(title, tools, bool(self.collection))
         html = ""
-        if not items and self.s.prefs.sample == "no" and not folders:
+        if not has_projects and self.s.prefs.sample == "no" and not folders:
             return header, ('<section class="library-start">'+playful.workspace_art()
                     + '<h2>Start your library</h2><p>Import a GitHub project or ZIP, or link a folder already on your phone.</p>'
                     + b("import", icon("plus")+"Import project", partial(self.nav, "import"), "primary")+"</section>"
@@ -482,7 +488,9 @@ class Launcher:
         if not active and not self.p.automation.watch:
             return header, html + "<p>Add a widget with Edit to see project and device information.</p>"
         self.p.actions["pulse"] = lambda: None
-        html += f'<div id="board" class="board" data-seconds="{seconds}" data-pulse="{self.s.prefix}pulse">'
+        cached = self.monitor.last_battery
+        initial = "battery" in self.dashboard_keys and (not cached or time.monotonic()-cached[0] >= 60)
+        html += f'<div id="board" class="board" data-initial="{int(initial)}" data-seconds="{seconds}" data-pulse="{self.s.prefix}pulse">'
         for w in active:
             key = w["kind"]
             cached = self.monitor.last_battery if key == "battery" else None

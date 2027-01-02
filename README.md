@@ -2,7 +2,7 @@
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Public alpha 0.33.0a1](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.33.0a1) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Public alpha 0.33.0a2](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.33.0a2) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -50,7 +50,9 @@ The original project code is available under the [MIT License](LICENSE). Thanks 
 
 ## Support
 
-If selrotiUX saves you time, please consider a [one-time donation through the Patreon shop](https://www.patreon.com/cw/neupane/shop). No subscription is needed to use the app.
+If selrotiUX saves you time, you can support development with a one-time donation.
+
+[![Support selrotiUX with a one-time gift on Patreon](assets/support.svg)](https://www.patreon.com/cw/neupane/shop)
 
 ## Risks and limitations
 

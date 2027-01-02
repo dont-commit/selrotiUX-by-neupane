@@ -25,10 +25,20 @@ def asset(name):
     return (WEB / name).read_text(encoding="utf-8")
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=32)
 def packaged(name, encoded):
     text = asset(name)
     return quote(text, safe="") if encoded else text
+
+
+def warm_assets(javascript):
+    for name in ("style.css", "workspace.css", "components.css", "sheets.css",
+                 "surfaces.css", "motion.css"):
+        packaged(name, True)
+    if javascript:
+        for name in ("sheets.js", "navigation.js", "gestures.js", "studio.js",
+                     "motion.js", "shell.js"):
+            packaged(name, True)
 
 
 def render(session, dark, *, encoded=False, frame=False):

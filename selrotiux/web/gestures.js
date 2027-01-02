@@ -4,35 +4,47 @@ function mountGestures(cleanup, state, token) {
     node.addEventListener(event, callback, opt);
     cleanup.push(() => node.removeEventListener(event, callback, opt));
   }
-  for (const row of document.querySelectorAll('.file-entry[data-select],article[data-select],.folderstrip [data-select]')) {
-    let timer, x, y, held = false, moved = false;
-    const clear = () => clearTimeout(timer);
+  const selectable = '.file-entry[data-select],article[data-select],.folderstrip [data-select]';
+  if (document.querySelector(selectable)) {
+    // One hold recognizer per list instead of six listeners per visible row.
+    const list = document.querySelector('main');
+    let row, timer, x, y, held = false, moved = false;
+    const clear = () => { clearTimeout(timer); timer = null; };
     cleanup.push(clear);
     function select() {
       clear();
-      if (held || moved) return;
+      if (!row || held || moved || !row.isConnected) return;
       held = true;
       location.href = row.dataset.select;
     }
-    listen(row, 'touchstart', e => {
+    listen(list, 'touchstart', e => {
       clear();
+      row = e.target.closest(selectable);
       moved = e.touches.length !== 1 || !!e.target.closest('.actions');
       held = false;
-      if (moved) return;
+      if (!row || moved) return;
       x = e.touches[0].clientX;
       y = e.touches[0].clientY;
       timer = setTimeout(select, 360);
     }, {passive:true});
-    listen(row, 'touchmove', e => {
+    listen(list, 'touchmove', e => {
+      if (!timer) return;
       const t = e.touches[0];
       if (e.touches.length !== 1 || Math.hypot(x-t.clientX,y-t.clientY)>10) {
         moved = true;
         clear();
       }
     }, {passive:true});
-    for (const event of ['touchend','touchcancel']) listen(row, event,clear);
-    listen(row, 'contextmenu', e => { e.preventDefault(); select(); });
-    listen(row, 'click', e => { if (held) e.preventDefault(); }, true);
+    listen(list, 'touchend',clear,{passive:true});
+    listen(list, 'touchcancel',()=>{ clear(); moved = true; },{passive:true});
+    listen(list, 'contextmenu', e => {
+      const target = e.target.closest(selectable);
+      if (!target || e.target.closest('.actions')) return;
+      e.preventDefault();
+      if (target !== row) { row = target; held = moved = false; }
+      select();
+    });
+    listen(list, 'click', e => { if (held && row?.contains(e.target)) e.preventDefault(); }, true);
   }
   mountNavigation(listen,cleanup,token);
   const grant = document.getElementById('grant-access');
@@ -94,18 +106,20 @@ function mountGestures(cleanup, state, token) {
   if (settings) {
     const sections = [...document.querySelectorAll('.setting-section')];
     const entries = [...document.querySelectorAll('.setting-list .option,.prefs .slab,main>.option,.web-info')];
-    const labels = entries.map(node=>{
+    let labels;
+    function label(node) {
       const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
       const words = [];
       while(walker.nextNode()) words.push(walker.currentNode.textContent);
       return words.join(' ').toLowerCase().replace(/\s+/g,' ');
-    });
+    }
     settings.parentElement.hidden = false;
     settings.value = state.settingsQuery || '';
     function filterSettings() {
       const query = settings.value.trim().toLowerCase();
+      if (query && !labels) labels = entries.map(label);
       const terms = query.split(/\s+/);
-      entries.forEach((node,i)=>{node.hidden = !terms.every(term=>labels[i].includes(term));});
+      entries.forEach((node,i)=>{node.hidden = !!query && !terms.every(term=>labels[i].includes(term));});
       for(const section of sections) section.hidden = !section.querySelector('.option:not([hidden])');
       document.querySelector('.prefs').hidden = !document.querySelector('.slab:not([hidden])');
       document.getElementById('settings-empty').hidden = entries.some(node=>!node.hidden);
@@ -114,7 +128,7 @@ function mountGestures(cleanup, state, token) {
     window.clearProjectSearch = () => {settings.value='';filterSettings();settings.blur();};
     cleanup.push(()=>{delete window.clearProjectSearch;});
     listen(settings,'input',filterSettings);
-    filterSettings();
+    if (settings.value || document.querySelector('.setting-list .option[hidden],.prefs .slab[hidden]')) filterSettings();
   }
   const search = document.querySelector('.live-find input');
   if (search) {
@@ -237,7 +251,7 @@ function mountGestures(cleanup, state, token) {
     };
     listen(document, 'visibilitychange', () => schedule(Boolean(delay)));
     cleanup.push(() => {clearTimeout(timer); delete window.updateDashboard;});
-    schedule(true);
+    schedule(board.dataset.initial === '1');
   }
 
   function shade(hex, amount) {

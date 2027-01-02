@@ -11,7 +11,7 @@ Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:
 Run this command in Termux. For an update, close selrotiUX and stop its projects first.
 
 ```sh
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/main/install.sh | bash
+pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.34.1/install.sh | bash
 ```
 Press Y if asked to close selrotiUX.
 

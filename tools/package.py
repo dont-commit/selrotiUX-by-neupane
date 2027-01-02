@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = runpy.run_path(str(ROOT / "selrotiux" / "__init__.py"))["__version__"]
 FILES = (
-    "tests/test_connect_hardening.py tests/test_connect_integration.py docs/local-connect-trust.md "
+    "selrotiux/web/selroti.png tests/test_connect_hardening.py tests/test_connect_integration.py docs/local-connect-trust.md "
     "selrotiux/connect/tools.py selrotiux/connect/desktop.py selrotiux/web/desktop.html selrotiux/web/desktop.css selrotiux/web/desktop.js tests/test_connect_desktop.py "
     "selrotiux/web/local-connect.css selrotiux/connect/always.py selrotiux/connect/core.py selrotiux/web/trust.js selrotiux/connect/trust.py selrotiux/connect/background.py selrotiux/connect/discovery.py tests/test_connect_trust.py "
     "selrotiux/connect/terminal.py tests/test_connect_terminal.py "

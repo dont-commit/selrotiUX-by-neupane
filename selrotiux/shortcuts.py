@@ -84,6 +84,22 @@ def put(path, body):
         path.chmod(0o700)
 
 
+def install_icon(home, image=None):
+    """Only supply a missing icon. Never replace a custom file or follow links."""
+    path = home / ".shortcuts/icons/SelrotiUX.png"
+    try:
+        if any(p.is_symlink() for p in path.parents) or path.is_symlink() or path.exists():
+            return
+        if image is None:
+            image = Path(__file__).with_name("web").joinpath("selroti.png").read_bytes()
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+            stream.write(image)
+    except OSError:
+        # Artwork is optional on read-only installations.
+        return
+
+
 def apply(home, root, prefix, target, expected):
     if not (root / ".venv/bin/python").is_file():
         raise ValueError("The launcher environment is missing. Run the installer with --repair.")
@@ -97,6 +113,8 @@ def apply(home, root, prefix, target, expected):
             path.unlink()
         else:
             put(path,body)
+    if target == 'dashboard' and expected != 'ready':
+        install_icon(home)
 
 
 def configure(target="dashboard"):

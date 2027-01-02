@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.1 · New sel roti icon
+
+- Look for the golden sel roti and terminal prompt on mint in the Android app menu, Termux:Widget launcher shortcut and Local Connect browser tabs.
+- Custom shortcut icons stay in place. If Android still shows the old image, refresh Termux:Widget and recreate the pinned shortcut.
+
 ## 0.36.0 · Always Connected
 
 - Find Local Connect in My space or under Settings → Workspace tools. Sharing stays off by default.

@@ -35,6 +35,22 @@ class Setup(unittest.TestCase):
         self.p.files.access = Access(self.p.lib.base, self.home, self.prefix)
         self.p.job = lambda label, task, done: done(task())
 
+    def test_launcher_artwork(self):
+        from selrotiux.connect.server import ASSETS
+        from selrotiux.render import WEB, brand
+        img = (WEB / ASSETS["/selroti.png"][0]).read_bytes()
+        self.assertEqual(ASSETS["/selroti.png"][1], "image/png")
+        self.assertEqual(img[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertIn(b64encode(img).decode(), brand())
+        for page in ("/", "/console", "/app"):
+            self.assertIn('href="/selroti.png"', (WEB / ASSETS[page][0]).read_text("utf8"))
+        path = self.home / ".shortcuts/icons/SelrotiUX.png"
+        shortcuts.install_icon(self.home)
+        self.assertEqual(path.read_bytes(), img)
+        path.write_bytes(b"custom")
+        shortcuts.install_icon(self.home)
+        self.assertEqual(path.read_bytes(), b"custom")
+
     def press(self, name):
         render(self.s, False)
         self.s.apply(name)

@@ -25,6 +25,11 @@ def audit():
                 r"(^|/)(\.env[^/]*|\.venv|dist|\.ssh)(/|$)|\.(db|sqlite3|key|pem|dpapi|log|apk|jpg|mp4|zip|whl)$",name,re.I):
             issues.append(name)
             continue
+        if name == "selrotiux/web/selroti.png":
+            # Only the reviewed, metadata-free launcher artwork is binary.
+            if hashlib.sha256(path.read_bytes()).hexdigest() != "36b28b7c25b0b8b48d1d13712f0cb318385d0f9b229037651c5dedca458b5424":  # pragma: allowlist secret
+                issues.append(name)
+            continue
         text = path.read_text("utf8")
         for number,line in enumerate(text.splitlines(),1):
             if name == "selrotiux/connect/platform.py":
@@ -54,7 +59,7 @@ def check_payload():
     unknown = set(entries) - tracked
     if missing or unknown or len(entries) != len(set(entries)):
         raise SystemExit(f"Check release contents. Missing {sorted(missing)}, untracked {sorted(unknown)} or duplicates.")
-    if any(b"\r\n" in Path(name).read_bytes() for name in entries):
+    if any(b"\r\n" in Path(name).read_bytes() for name in entries if name != "selrotiux/web/selroti.png"):
         raise SystemExit("Normalize source line endings before signing.")
 
 

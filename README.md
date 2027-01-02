@@ -1,8 +1,10 @@
+<img src="selrotiux/web/selroti.png" alt="Golden sel roti around a terminal prompt" width="104" height="104">
+
 # selrotiUX-by-neupane
 
 **A touch-friendly workspace for Termux on Android.** Import a project, edit a file, start a local server and see its output from the same screen. The launcher works offline. AI help is optional.
 
-[Stable 0.36.0](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.36.0) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
+[Stable 0.36.1](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.36.1) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
 ## Quick start
 
@@ -11,7 +13,7 @@ Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:
 Run this command in Termux. For an update, close selrotiUX and stop its projects first.
 
 ```sh
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.36.0/install.sh | bash
+pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/v0.36.1/install.sh | bash
 ```
 Press Y if asked to close selrotiUX.
 

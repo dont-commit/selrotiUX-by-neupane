@@ -310,6 +310,7 @@ def install(archive, wheel, version, opts, manifest):
             raise
     print("Installed. Run",str(root / ".venv/bin/python")+" -m selrotiux from "+str(root) if opts.no_command else "selrotiux")
     if not opts.no_shortcuts:
+        shortcuts["install_icon"](home, contents["selrotiux/web/selroti.png"])
         print("Refresh the Termux widget and tap tasks/SelrotiUX.")
 
 

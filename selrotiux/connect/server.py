@@ -20,6 +20,7 @@ ASSETS.update({"/trust.js": ("trust.js", "text/javascript"), "/remote.js": ("rem
                "/remote.css": ("remote.css", "text/css")})
 for asset in ("xterm.js", "xterm.css", "console.js", "console.css"):
     ASSETS["/"+asset] = (asset, "text/javascript" if asset.endswith(".js") else "text/css")
+ASSETS["/selroti.png"] = ("selroti.png", "image/png")
 ASSETS["/console"] = ("console.html", "text/html")
 ASSETS["/app"] = ("desktop.html","text/html")
 for asset in ("desktop.js","desktop.css","activity.js","activity.css","sheets.js","navigation.js","gestures.js","studio.js",
@@ -132,8 +133,8 @@ def respond(conn, wire, status, body, mime="application/json", setting="", termi
     # The bundled xterm renderer creates its own dimension and palette styles.
     styles = "'self' 'unsafe-inline'" if terminal_host or desktop else "'self'"
     sources = "'self' wss://" + terminal_host if terminal_host else "'self'"
-    extra = "img-src data:; frame-src 'self'; " if desktop else ""
-    headers = [("content-type", mime + "; charset=utf-8"), ("content-length", str(len(body))),
+    extra = "img-src 'self' data:; frame-src 'self'; " if desktop else "img-src 'self'; "
+    headers = [("content-type", mime if mime == "image/png" else mime + "; charset=utf-8"), ("content-length", str(len(body))),
                ("connection", "close"), ("cache-control", "no-store"), ("referrer-policy", "no-referrer"),
                ("x-content-type-options", "nosniff"), ("cross-origin-resource-policy", "same-origin"),
                ("cross-origin-opener-policy", "same-origin"), ("x-frame-options", "DENY"),

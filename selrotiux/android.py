@@ -646,6 +646,10 @@ def run(session, tg, connection):
         updater = Manager(report=lambda _:None)
         updater.ready()
         updater.background()
+        # An in-app update changes the active slot without running the installer.
+        from . import shortcuts
+        if any(path.is_file() for path in shortcuts.paths(updater.home, "dashboard")):
+            shortcuts.install_icon(updater.home)
     events = connection.events()
     try:
         while True:

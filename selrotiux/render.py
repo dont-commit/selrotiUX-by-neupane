@@ -15,9 +15,13 @@ PALETTES = {
     "himal": ("#EAF1EE", "#F5C36B", "#87ACAF", "#41646D", "#203642"),
     "terai": ("#F4E5B8", "#E7A236", "#A1A455", "#50683D", "#203E31"),
 }
-MARK = """<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor">
-<path stroke-width="6" stroke-linecap="round" d="M29 8C16-2 1 11 5 25S30 40 35 24C38 15 30 8 23 9S9 19 16 25Q21 29 26 23"/>
-<circle cx="23" cy="17" r="2.4" fill="currentColor"/></svg>"""
+
+
+@lru_cache(maxsize=1)
+def brand():
+    from base64 import b64encode
+    data = b64encode((WEB / "selroti.png").read_bytes()).decode("ascii")
+    return f'<img width="34" height="34" alt="" draggable="false" src="data:image/png;base64,{data}">'
 
 
 @lru_cache(maxsize=24)
@@ -98,7 +102,7 @@ def render(session, dark, *, encoded=False, frame=False):
 
     projects.link = link
     ui = projects.launcher
-    header = f'<span class="brand">{MARK}selrotiUX</span><span class="by">Android</span>'
+    header = f'<span class="brand">{brand()}selrotiUX</span><span class="by">Android</span>'
     if page == "welcome":
         body = artwork() + """
         <h1>Your projects, on your phone.</h1>
@@ -120,7 +124,7 @@ def render(session, dark, *, encoded=False, frame=False):
     elif page == "home":
         header, body = ui.home(artwork, tile)
     elif page == "drawer":
-        header = f'<span class="brand">{MARK}selrotiUX</span>' + projects.button("close", icon("close","Close menu"), ui.back, "tool")
+        header = f'<span class="brand">{brand()}selrotiUX</span>' + projects.button("close", icon("close","Close menu"), ui.back, "tool")
         body = ui.drawer(artwork) + link("close", '<span class="sr">Dismiss menu</span>', "scrim")
     elif page in ("folders", "order", "widgets", "assign", "dissolve", "icons", "resource"):
         header = navigation.up(session)
@@ -249,7 +253,7 @@ def document(view,javascript,encoded=False,y=0):
                     +part("\n;")+packaged("motion.js",encoded)+part("\n;")+packaged("shell.js",encoded)
                     +part("\n;startSelroti("+meta+");"))
         script = part(f'<script nonce="{nonce}">')+code+part("</script>")
-    images = "img-src data:;" if page == "studio" and not view.key else ""
+    images = "img-src data:;" if view.key or page == "studio" or "data:image/png;base64," in view.markup else ""
     head = f"""<!doctype html><html lang="en" class="{view.theme}">
     <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; {images} style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; base-uri 'none'; form-action 'none'">

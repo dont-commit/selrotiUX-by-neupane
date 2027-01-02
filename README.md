@@ -6,6 +6,12 @@
 
 [Stable 0.36.1](https://github.com/dont-commit/selrotiUX-by-neupane/releases/tag/v0.36.1) · [User guide](GUIDE.md) · [Troubleshooting](INSTALLATION.md#troubleshooting) · [MIT license](LICENSE)
 
+## Try it in your browser
+
+[**Open the interactive demo**](https://dont-commit.github.io/selrotiux-demo/) · [Android](https://dont-commit.github.io/selrotiux-demo/?view=mobile) · [Windows](https://dont-commit.github.io/selrotiux-demo/?view=windows) · [Side by side](https://dont-commit.github.io/selrotiux-demo/?view=both)
+
+Try launching a project, editing a file or drawing in Pixelpress. Both views share a sample workspace in your browser. Terminal commands, AI replies and device access are simulated. No installation or phone connection is required.
+
 ## Quick start
 
 Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:GUI](https://github.com/termux/termux-gui) from the **same signing source**. Open Termux once and let it finish setup. Keep Android System WebView enabled.

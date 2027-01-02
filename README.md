@@ -13,6 +13,7 @@ Run this command in Termux. For an update, close selrotiUX and stop its projects
 ```sh
 pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/dont-commit/selrotiUX-by-neupane/main/install.sh | bash
 ```
+Press Y if asked to close selrotiUX.
 
 This runs the [setup script](install.sh) from GitHub. It installs missing Termux packages, checks the downloaded release against a pinned SHA-256 digest and asks before installing the launcher. Prefer to review the download yourself? Follow the [offline installation steps](INSTALLATION.md).
 
